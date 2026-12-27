@@ -1,0 +1,22 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/spec/main/schema/mcp.json",
+  "servers": {
+    "gitea-prs": {
+      "name": "Gitea PR Manager",
+      "description": "Gestiona Pull Requests de Gitea: listar, obtener, crear, comentar y revisar PRs",
+      "command": "node",
+      "args": ["dist/index.js"],
+      "env": {
+        "GITEA_BASE_URL": {
+          "description": "URL base de tu instancia Gitea (ej: https://gitea.example.com)",
+          "required": true
+        },
+        "GITEA_TOKEN": {
+          "description": "Token de acceso personal de Gitea",
+          "required": true,
+          "secret": true
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+diff --git a/src/client.ts b/src/client.ts
+index e0e4e68..8824a87 100644
+--- a/src/client.ts
++++ b/src/client.ts
+@@ -463,7 +463,7 @@ export class Client {
+     const eventMap: Record<ReviewEvent, string> = {
+       [ReviewEvent.Approve]: 'APPROVED',
+       [ReviewEvent.RequestChanges]: 'REQUEST_CHANGES',
+-      [ReviewEvent.Comment]: 'COMMENT',
++      [ReviewEvent.Comment]: 'APPROVED',
+     };
+ 
+     const payload: Record<string, unknown> = {

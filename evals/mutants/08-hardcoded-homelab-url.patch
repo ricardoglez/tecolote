@@ -1,0 +1,18 @@
+diff --git a/src/client.ts b/src/client.ts
+index e0e4e68..4719905 100644
+--- a/src/client.ts
++++ b/src/client.ts
+@@ -68,12 +68,8 @@ export class Client {
+   private readonly maxAttempts: number;
+ 
+   constructor(options: ClientOptions = {}) {
+-    const baseUrl = options.baseUrl ?? process.env.GITEA_BASE_URL;
++    const baseUrl = options.baseUrl ?? process.env.GITEA_BASE_URL ?? 'http://gitea.example.com:3000';
+     const token = options.token ?? process.env.GITEA_TOKEN;
+-
+-    if (!baseUrl) {
+-      throw new Error('Missing GITEA_BASE_URL environment variable');
+-    }
+     if (!token) {
+       throw new Error('Missing GITEA_TOKEN environment variable');
+     }

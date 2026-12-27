@@ -1,0 +1,15 @@
+diff --git a/src/pagination.ts b/src/pagination.ts
+index b426df3..c4ef674 100644
+--- a/src/pagination.ts
++++ b/src/pagination.ts
+@@ -23,6 +23,10 @@ export function encode(page: number, limit: number): string {
+   return Buffer.from(payload, 'utf8').toString('base64');
+ }
+ 
++export function resetCursor(): string {
++  return encode(DEFAULT_PAGE, DEFAULT_LIMIT);
++}
++
+ export function decode(cursor: string | undefined): PaginationCursor {
+   if (!cursor) {
+     return { page: DEFAULT_PAGE, limit: DEFAULT_LIMIT };

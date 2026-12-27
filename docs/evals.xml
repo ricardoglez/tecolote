@@ -1,0 +1,148 @@
+<evaluator xmlns="https://openspec.dev/schemas/evaluator">
+  <info>
+    <name>Gitea MCP Server Evaluation</name>
+    <description>Validates all 21 tools of the Gitea MCP server function correctly</description>
+  </info>
+
+  <steps>
+    <!-- Server startup -->
+    <step id="server-startup">
+      <description>Server starts and lists 21 tools</description>
+      <command>node dist/index.js</command>
+      <assertions>
+        <assert>
+          <expression>server starts without error</expression>
+          <expected>stdout contains server info</expected>
+        </assert>
+      </assertions>
+    </step>
+
+    <!-- Tools list -->
+    <step id="tools-list">
+      <description>Server returns exactly 21 tools via tools/list</description>
+      <command>echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | GITEA_BASE_URL=http://localhost GITEA_TOKEN=test node dist/index.js</command>
+      <assertions>
+        <assert>
+          <expression>response.result.tools.length</expression>
+          <expected>21</expected>
+        </assert>
+        <assert>
+          <expression>tools include list_prs</expression>
+          <expected>true</expected>
+        </assert>
+        <assert>
+          <expression>tools include get_pr</expression>
+          <expected>true</expected>
+        </assert>
+        <assert>
+          <expression>tools include get_pr_diff</expression>
+          <expected>true</expected>
+        </assert>
+        <assert>
+          <expression>tools include create_pr</expression>
+          <expected>true</expected>
+        </assert>
+        <assert>
+          <expression>tools include comment_pr</expression>
+          <expected>true</expected>
+        </assert>
+        <assert>
+          <expression>tools include inline_comment</expression>
+          <expected>true</expected>
+        </assert>
+        <assert>
+          <expression>tools include inline_suggestion</expression>
+          <expected>true</expected>
+        </assert>
+        <assert>
+          <expression>tools include approve_pr</expression>
+          <expected>true</expected>
+        </assert>
+        <assert>
+          <expression>tools include reject_pr</expression>
+          <expected>true</expected>
+        </assert>
+      </assertions>
+    </step>
+
+    <!-- Tool schemas -->
+    <step id="tool-schemas">
+      <description>Each tool has name, description, and inputSchema with type object</description>
+      <command>echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | GITEA_BASE_URL=http://localhost GITEA_TOKEN=test node dist/index.js</command>
+      <assertions>
+        <assert every="true">
+          <expression>tools[*].name</expression>
+          <expected>non-empty string</expected>
+        </assert>
+        <assert every="true">
+          <expression>tools[*].description</expression>
+          <expected>non-empty string</expected>
+        </assert>
+        <assert every="true">
+          <expression>tools[*].inputSchema.type</expression>
+          <expected>"object"</expected>
+        </assert>
+      </assertions>
+    </step>
+
+    <!-- list_prs validation -->
+    <step id="list-prs">
+      <description>list_prs returns error for non-existent repo</description>
+      <command>echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_prs","arguments":{"owner":"invalid","repo":"nonexistent"}}}' | GITEA_BASE_URL=http://localhost GITEA_TOKEN=test node dist/index.js</command>
+      <assertions>
+        <assert>
+          <expression>response.isError</expression>
+          <expected>true</expected>
+        </assert>
+      </assertions>
+    </step>
+
+    <!-- get_pr validation -->
+    <step id="get-pr">
+      <description>get_pr returns error for non-existent PR</description>
+      <command>echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_pr","arguments":{"owner":"test","repo":"test","number":99999}}}' | GITEA_BASE_URL=http://localhost GITEA_TOKEN=test node dist/index.js</command>
+      <assertions>
+        <assert>
+          <expression>response.isError</expression>
+          <expected>true</expected>
+        </assert>
+      </assertions>
+    </step>
+
+    <!-- create_pr validation -->
+    <step id="create-pr-validation">
+      <description>create_pr rejects missing required fields</description>
+      <command>echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"create_pr","arguments":{"owner":"test","repo":"test"}}}' | GITEA_BASE_URL=http://localhost GITEA_TOKEN=test node dist/index.js</command>
+      <assertions>
+        <assert>
+          <expression>response.isError</expression>
+          <expected>true</expected>
+        </assert>
+      </assertions>
+    </step>
+
+    <!-- inline_comment validation -->
+    <step id="inline-comment-validation">
+      <description>inline_comment rejects missing path/line</description>
+      <command>echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"inline_comment","arguments":{"owner":"test","repo":"test","number":1,"body":"test"}}}' | GITEA_BASE_URL=http://localhost GITEA_TOKEN=test node dist/index.js</command>
+      <assertions>
+        <assert>
+          <expression>response.isError</expression>
+          <expected>true</expected>
+        </assert>
+      </assertions>
+    </step>
+
+    <!-- approve_pr validation -->
+    <step id="approve-pr-validation">
+      <description>approve_pr handles auth error gracefully</description>
+      <command>echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"approve_pr","arguments":{"owner":"test","repo":"test","number":1}}}' | GITEA_BASE_URL=http://localhost GITEA_TOKEN=invalid node dist/index.js</command>
+      <assertions>
+        <assert>
+          <expression>response.isError</expression>
+          <expected>true</expected>
+        </assert>
+      </assertions>
+    </step>
+  </steps>
+</evaluator>

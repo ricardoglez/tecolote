@@ -1,0 +1,8 @@
+{
+  // Los `*.test.ts` de runtime quedan excluidos a propósito: typecheckearlos
+  // requiere arreglar errores de tipos preexistentes en varios tests (PR aparte).
+  // Este tsconfig existe sólo para que el gate `pnpm typecheck:tests` compile
+  // los contratos de tipos en `*.test-d.ts`.
+  "extends": "./tsconfig.json",
+  "exclude": ["node_modules", "dist", "**/*.test.ts"]
+}

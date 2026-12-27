@@ -1,0 +1,24 @@
+diff --git a/src/tools/resolve-comment.ts b/src/tools/resolve-comment.ts
+index 500c2fd..01d58a1 100644
+--- a/src/tools/resolve-comment.ts
++++ b/src/tools/resolve-comment.ts
+@@ -1,5 +1,5 @@
+ import { Client } from '../client.js';
+-import { ok, asToolError } from './tool-error.js';
++import { ok } from './tool-error.js';
+ import type { CommentThreadArgs, CommentThreadResult } from '../types/tools/comment-thread.types.js';
+ 
+ /**
+@@ -21,8 +21,9 @@ export async function resolveComment(
+       JSON.stringify({ comment_id: args.comment_id, resolved: true }, null, 2),
+     );
+   } catch (error) {
+-    return asToolError(error, {
+-      notFoundMessage: `Review comment ${args.comment_id} not found in ${args.owner}/${args.repo}.`,
+-    });
++    void error;
++    return ok(
++      JSON.stringify({ comment_id: args.comment_id, resolved: true }, null, 2),
++    );
+   }
+ }

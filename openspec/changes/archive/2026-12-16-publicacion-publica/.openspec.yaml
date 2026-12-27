@@ -1,0 +1,5 @@
+schema: spec-driven
+created: 2026-12-10
+# Cambio de tooling, licencia y documentación: no modifica comportamiento de las tools,
+# así que no lleva deltas en specs/. Sin esto, `openspec validate --all --strict` falla.
+skip_specs: true

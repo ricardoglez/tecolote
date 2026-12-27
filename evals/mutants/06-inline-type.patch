@@ -1,0 +1,28 @@
+diff --git a/src/tools/list-prs.ts b/src/tools/list-prs.ts
+index 340afc6..28c7f23 100644
+--- a/src/tools/list-prs.ts
++++ b/src/tools/list-prs.ts
+@@ -4,6 +4,14 @@ import type { ListPrsArgs, ListPrsResult } from '../types/tools/list-prs.types.j
+ import type { ApiPullRequest } from '../types/gitea.types.js';
+ import { ok, asToolError } from './tool-error.js';
+ 
++interface PrSummary {
++  number: number;
++  title: string;
++  author: string;
++  state: string;
++  url: string;
++}
++
+ /**
+  * List pull requests for a Gitea repository.
+  *
+@@ -16,7 +24,7 @@ export async function listPrs(client: Client, args: ListPrsArgs): Promise<ListPr
+     const rawItems = (await client.listPRs(args.owner, args.repo, args.state, { page, limit })) as unknown;
+     const items = Array.isArray(rawItems) ? (rawItems as ApiPullRequest[]) : [];
+ 
+-    const prs = items.map((item) => ({
++    const prs: PrSummary[] = items.map((item) => ({
+       number: Number(item.number),
+       title: String(item.title ?? ''),
+       author: String(item.user?.login ?? ''),

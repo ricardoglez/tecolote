@@ -1,0 +1,21 @@
+## 1. Identidad en la validación (F1)
+
+- [x] 1.1 Ruta remota contrasta head y `pack_hash` reconstruidos (ARQ-2)
+  - `validateReviewTool` sin `worktree_path` reconstruye el `ReviewPack` del head en el mismo worktree (`buildReviewPackFromWorktree`) y pasa `expectedHeadSha: summary.headSha` y `expectedPackHash: pack.pack_hash` a `validateReview`; la tool acepta además `expected_head_sha`/`expected_pack_hash` opcionales que fallan si no coinciden.
+  - Criterio: PR con head `B` y Review con `head_sha: A` ⇒ tool error nombrando ambos valores; Review con `pack_hash` distinto al del pack reconstruido ⇒ tool error nombrando ambos; el Review válido del head sigue pasando.
+  - Evidencia: PR #74 (`be7197f`): `buildReviewPackFromWorktree` en `src/review/pack.ts`; `validateReviewTool` pasa `expectedHeadSha`/`expectedPackHash` en `src/tools/validate-review.ts`; 4 tests nuevos en `src/__tests__/tools/validate-review.test.ts` (head movido, `pack_hash` ajeno, `expected_*`).
+- [x] 1.2 `worktree_path` ⇒ `assurance: "local_only"`, `publishable: false` (ARQ-2)
+  - La rama local devuelve `assurance: 'local_only'` y `publishable: false` en su resultado, ignora `expected_head_sha`/`expected_pack_hash` con una entrada en `warnings` si vienen, y la descripción de la tool lo documenta.
+  - Criterio: llamada con `worktree_path` devuelve `{..., assurance: 'local_only', publishable: false}`; con `expected_head_sha` en modo local aparece `warnings` y el resultado no cambia; la ruta remota no lleva `assurance`.
+  - Evidencia: PR #74 (`be7197f`): `assurance: 'local_only'`, `publishable: false` y `warnings` en la rama local; tests en `src/__tests__/tools/validate-review.test.ts`; descripción de la tool actualizada.
+- [x] 1.3 Corregir el eval tautológico
+  - `evals/eval_tools.mjs validate` exige `--pack` y toma la identidad del pack del fixture y del `git rev-parse HEAD` del snapshot (nunca de `review.*`); rechaza `--expected-from-review`; `evals/eval-review.py` pasa `--pack`.
+  - Criterio: `python3 -m unittest discover -s evals` verde, incluido el test que da a `validate` un Review con otro `head_sha`/`pack_hash` y espera `valid: false`.
+  - Evidencia: commit `63412b1` en `archivo-redactor` (entró vía PR #76 `49cc161`; el PR #75 original se cerró sin mergear): `--pack` obligatorio en `evals/eval_tools.mjs validate` (identidad del pack del fixture y de `git rev-parse HEAD`), `--pack` desde `evals/eval-review.py`, 4 tests en `evals/test_eval_review.py` (`EvalToolsIdentityTests`), 12 python tests OK.
+- [x] 1.4 Delta de spec y README
+  - `openspec/changes/close-review-validation/specs/review-verdict/spec.md` con escenarios de identidad (head movido, `pack_hash` ajeno) y del modo local (`assurance`/`publishable`/`warnings`); README.md y README.es.md describen qué garantiza cada modo.
+  - Criterio: `openspec validate close-review-validation --strict` verde.
+  - Evidencia: PR #76 (`0270d1f`, `8958067`): README.md y README.es.md (identidad remota vs `local_only`, limitación de `ci` en `pack_hash` v1) y CHANGELOG 0.3.0; delta de spec en #73 (`a59bdd6`) y #74 (`be7197f`); `openspec validate --all --strict` 8/8.
+- [x] 1.5 Verificación de fase y cierre de casillas
+  - Criterio: `pnpm typecheck && pnpm test && pnpm build` y `openspec validate --all --strict` ejecutados con su salida real; delta de specs aplicado (`openspec archive close-review-validation`); PRs mergeados en `archivo-redactor`.
+  - Evidencia: PRs #73, #74 y #76 mergeados en `archivo-redactor` (`49cc161`); el contenido del PR #75 (evals, `63412b1`) entró vía #76 y ese PR se cerró sin mergear: `pnpm typecheck` ok, `pnpm test` 49 archivos / 525 tests, `pnpm build` ok, `openspec validate --all --strict` 8/8; delta aplicado con `openspec archive close-review-validation`.

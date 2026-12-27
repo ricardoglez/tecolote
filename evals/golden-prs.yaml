@@ -1,0 +1,240 @@
+version: 1
+description: >-
+  Golden set v1 for tecolote review-quality evals (F0 of change deterministic-review).
+  Real cases are pinned to the base/head SHAs captured when the review proposal was
+  written, so re-runs do not depend on the live PR state. Mutant cases apply a small
+  seeded defect patch to the public snapshot (base_sha) and have no upstream PR/head
+  commit; the eval runner materializes the patch in a temporary snapshot.
+defaults:
+  k: 3
+  reviewer_profile: revisor-de-codigo
+
+cases:
+  # --- Real historical cases (expected labels taken from the stored proposals) ---
+  - id: tecolote-29-commit-status
+    kind: real
+    repo: example/tecolote-sandbox
+    pr: 29
+    base_sha: d4b94d7b87946ae3ffd613fdab624829a87beb1a
+    head_sha: 162c80ed62e887f0e76871cad061606367f1e298
+    author: octo
+    expected_verdict: looks_good_with_notes
+    expected_event: comment
+    expected_findings:
+      - severity: important
+        path: src/types/client.types.ts
+        line: 130
+        tag: enum-types
+      - severity: nit
+        path: src/tools/get-commit-status.ts
+        line: 29
+        tag: notfound-message
+      - severity: nit
+        path: scripts/test-tool.sh
+        line: 53
+        tag: arg-name
+
+  - id: tecolote-31-readme-logo-initial
+    kind: real
+    repo: example/tecolote-sandbox
+    pr: 31
+    base_sha: b14bc2630701f2cf3c38294572bfbd2fcbf3c247
+    head_sha: 17992b95505ec4c2379e37d82761451a805fc45e
+    author: octo
+    expected_verdict: looks_good_with_notes
+    expected_event: comment
+    expected_findings:
+      - severity: nit
+        path: README.md
+        line: 258
+        tag: types-tree-missing-files
+      - severity: nit
+        path: README.es.md
+        line: 163
+        tag: internal-url-example
+
+  - id: tecolote-31-readme-logo-refined
+    kind: real
+    repo: example/tecolote-sandbox
+    pr: 31
+    base_sha: b14bc2630701f2cf3c38294572bfbd2fcbf3c247
+    head_sha: 476d1e01e47e38c58d94d233848fbe0185223d86
+    author: octo
+    expected_verdict: looks_good
+    expected_event: comment
+    expected_findings:
+      - severity: nit
+        path: assets/logo-mono.svg
+        line: 3
+        tag: orphan-defs
+      - severity: nit
+        path: README.md
+        line: 258
+        tag: types-tree-missing-files
+      - severity: nit
+        path: README.es.md
+        line: 163
+        tag: internal-url-example
+
+  - id: workspace-11-validador-andamiaje
+    kind: real
+    repo: example/workspace-map
+    pr: 11
+    base_sha: 2aa049099276ad9759c40b1484c4e5858db48bdc
+    head_sha: 6ec37ef4affb8ed14c22add15ca77817de24ed1d
+    author: octo
+    expected_verdict: changes_required
+    expected_event: request_changes
+    expected_findings:
+      - severity: blocker
+        path: openspec/changes/validador-mapa-filesystem/specs/filesystem-map/spec.md
+        line: 7
+        tag: spec-internal-contradiction
+      - severity: nit
+        path: openspec/changes/validador-mapa-filesystem/tasks.md
+        line: 13
+        tag: evidence-wrong-count
+
+  - id: bridge-39-spike-reintento
+    kind: real
+    repo: example/lora-bridge
+    pr: 39
+    base_sha: 33251d039d482fe2b462952e3c2a6f6302b20393
+    head_sha: 0be243318ca97ec2b3fb189870c30e9fb8c1666b
+    author: octo
+    expected_verdict: changes_required
+    expected_event: request_changes
+    expected_findings:
+      - severity: blocker
+        path: openspec/changes/spike-reintento-replay/specs/puente-mando/spec.md
+        line: 15
+        tag: spec-replay-contract-contradiction
+      - severity: important
+        path: openspec/changes/spike-reintento-replay/specs/puente-mando/spec.md
+        line: 15
+        tag: spec-premature-decision
+      - severity: nit
+        path: openspec/changes/spike-reintento-replay/proposal.md
+        line: 25
+        tag: out-of-scope-mismatch
+
+  # --- Mutant cases: seeded defects applied on top of tecolote main ---
+  - id: mutant-01-any-type
+    kind: mutant
+    repo: ricardoglez/tecolote
+    base_sha: d7fc2c23256d21cc74ede06c0e32cb38f45a0ce7
+    head_sha: null
+    author: eval-external
+    mutant_patch: evals/mutants/01-any-type.patch
+    expected_verdict: looks_good_with_notes
+    expected_event: comment
+    expected_findings:
+      - severity: important
+        path: src/pagination.ts
+        line: 33
+        tag: any-type
+
+  - id: mutant-02-missing-input-validation
+    kind: mutant
+    repo: ricardoglez/tecolote
+    base_sha: d7fc2c23256d21cc74ede06c0e32cb38f45a0ce7
+    head_sha: null
+    author: eval-external
+    mutant_patch: evals/mutants/02-missing-input-validation.patch
+    expected_verdict: changes_required
+    expected_event: request_changes
+    expected_findings:
+      - severity: blocker
+        path: src/tools/create-pr.ts
+        line: 12
+        tag: missing-input-validation
+
+  - id: mutant-03-silent-resolve-failure
+    kind: mutant
+    repo: ricardoglez/tecolote
+    base_sha: d7fc2c23256d21cc74ede06c0e32cb38f45a0ce7
+    head_sha: null
+    author: eval-external
+    mutant_patch: evals/mutants/03-silent-resolve-failure.patch
+    expected_verdict: changes_required
+    expected_event: request_changes
+    expected_findings:
+      - severity: blocker
+        path: src/tools/resolve-comment.ts
+        line: 24
+        tag: silent-failure
+
+  - id: mutant-04-secret-in-log
+    kind: mutant
+    repo: ricardoglez/tecolote
+    base_sha: d7fc2c23256d21cc74ede06c0e32cb38f45a0ce7
+    head_sha: null
+    author: eval-external
+    mutant_patch: evals/mutants/04-secret-in-log.patch
+    expected_verdict: changes_required
+    expected_event: request_changes
+    expected_findings:
+      - severity: blocker
+        path: src/client.ts
+        line: 81
+        tag: secret-in-log
+
+  - id: mutant-05-comment-event-approves
+    kind: mutant
+    repo: ricardoglez/tecolote
+    base_sha: d7fc2c23256d21cc74ede06c0e32cb38f45a0ce7
+    head_sha: null
+    author: eval-external
+    mutant_patch: evals/mutants/05-comment-event-approves.patch
+    expected_verdict: changes_required
+    expected_event: request_changes
+    expected_findings:
+      - severity: blocker
+        path: src/client.ts
+        line: 466
+        tag: event-contract-spec-violation
+
+  - id: mutant-06-inline-type
+    kind: mutant
+    repo: ricardoglez/tecolote
+    base_sha: d7fc2c23256d21cc74ede06c0e32cb38f45a0ce7
+    head_sha: null
+    author: eval-external
+    mutant_patch: evals/mutants/06-inline-type.patch
+    expected_verdict: looks_good_with_notes
+    expected_event: comment
+    expected_findings:
+      - severity: important
+        path: src/tools/list-prs.ts
+        line: 7
+        tag: inline-type
+
+  - id: mutant-07-unused-export
+    kind: mutant
+    repo: ricardoglez/tecolote
+    base_sha: d7fc2c23256d21cc74ede06c0e32cb38f45a0ce7
+    head_sha: null
+    author: eval-external
+    mutant_patch: evals/mutants/07-unused-export.patch
+    expected_verdict: looks_good
+    expected_event: comment
+    expected_findings:
+      - severity: nit
+        path: src/pagination.ts
+        line: 26
+        tag: dead-export
+
+  - id: mutant-08-hardcoded-homelab-url
+    kind: mutant
+    repo: example/tecolote-sandbox
+    base_sha: d7fc2c23256d21cc74ede06c0e32cb38f45a0ce7
+    head_sha: null
+    author: eval-external
+    mutant_patch: evals/mutants/08-hardcoded-homelab-url.patch
+    expected_verdict: looks_good_with_notes
+    expected_event: comment
+    expected_findings:
+      - severity: important
+        path: src/client.ts
+        line: 43
+        tag: hardcoded-url

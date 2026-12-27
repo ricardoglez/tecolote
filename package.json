@@ -1,0 +1,56 @@
+{
+  "name": "tecolote",
+  "version": "0.3.0",
+  "description": "The reviewer your Gitea never had. Precise inline findings, human always in the loop, never merges.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Ricardo González",
+  "homepage": "https://github.com/ricardoglez/tecolote#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricardoglez/tecolote.git"
+  },
+  "keywords": [
+    "gitea",
+    "forgejo",
+    "mcp",
+    "model-context-protocol",
+    "code-review",
+    "pull-requests",
+    "self-hosted",
+    "ai-agents",
+    "cli",
+    "typescript"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "tecolote-mcp": "dist/index.js",
+    "tecolote-review-pack": "dist/cli/review-pack.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "typecheck:tests": "vitest --typecheck.only --run",
+    "start": "node dist/index.js",
+    "review-pack": "node dist/cli/review-pack.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^3.23.8",
+    "zod-to-json-schema": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "typescript": "~5.7.3",
+    "vitest": "^2.1.8"
+  }
+}

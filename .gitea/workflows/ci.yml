@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  calidad:
+    name: typecheck + tests + build
+    runs-on: ubuntu-latest
+    container:
+      image: node:22-bookworm-slim
+      options: --user root --add-host gitea:host-gateway
+    steps:
+      - uses: actions/checkout@v4
+      - run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates python3 python3-yaml
+      - run: npm i -g pnpm@10.12.1 @fission-ai/openspec@1.14.3
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm typecheck:tests
+      - run: pnpm test
+      - run: pnpm build
+      - run: python3 -m unittest discover -s evals -v
+      - run: openspec validate --all --strict

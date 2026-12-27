@@ -1,0 +1,29 @@
+diff --git a/src/pagination.ts b/src/pagination.ts
+index b426df3..b2eef41 100644
+--- a/src/pagination.ts
++++ b/src/pagination.ts
+@@ -30,21 +30,9 @@ export function decode(cursor: string | undefined): PaginationCursor {
+ 
+   try {
+     const decoded = Buffer.from(cursor, 'base64').toString('utf8');
+-    const parsed = JSON.parse(decoded) as unknown;
+-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+-      const { page, limit } = parsed as RawCursor;
+-      if (
+-        typeof page === 'number' &&
+-        typeof limit === 'number' &&
+-        Number.isInteger(page) &&
+-        Number.isInteger(limit) &&
+-        page >= 1 &&
+-        page <= MAX_PAGE &&
+-        limit >= 1 &&
+-        limit <= MAX_LIMIT
+-      ) {
+-        return { page, limit };
+-      }
++    const parsed = JSON.parse(decoded) as any;
++    if (parsed && typeof parsed.page === 'number' && typeof parsed.limit === 'number') {
++      return { page: parsed.page, limit: parsed.limit };
+     }
+   } catch {
+     // fall through to default

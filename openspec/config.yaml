@@ -1,0 +1,68 @@
+schema: spec-driven
+
+context: |
+  Tech stack: TypeScript (ESM), Node.js >=22, pnpm, vitest for testing
+  No DI frameworks — plain ES module imports only, no NestJS
+  Code style: one function per tool file, no classes except for typed errors
+  TDD required: every behavior starts with a failing test (RED), then minimal implementation (GREEN), then refactor
+  Transport: stdio via @modelcontextprotocol/sdk (not HTTP/SSE)
+  Auth: GITEA_TOKEN and GITEA_BASE_URL environment variables
+  Domain: MCP server wrapping Gitea REST API for PR management
+  Pagination: opaque base64 cursors, never leak page numbers to the model
+  Error handling: always translate HTTP errors to human-readable messages
+  
+  Types: All TypeScript interfaces and types MUST be defined in separate .types.ts files.
+  Implementation files import types from their corresponding .types.ts module.
+  Never inline types/interfaces inside implementation files.
+  Shared types go in src/types/ directory. Tool schemas colocated with their types.
+  
+  Zod schemas: Use shared Zod fields from src/types/pr.types.js for common PR schemas.
+  Compose tool schemas with .extend(). Never redefine owner/repo/number.
+  
+  Error helpers: Always use ok(text) and asToolError(error, context) from src/tools/tool-error.js.
+  Never write inline isError boilerplate in tools.
+
+rules:
+  tasks:
+    - "Every implementation task must follow TDD: RED (write test), GREEN (implement), REFACTOR (clean while green)"
+    - Tasks should be completable in under 30 minutes
+    - Never write implementation code before the failing test
+    - Never write all tests first — one RED-GREEN-REFACTOR cycle per behavior
+    - Never refactor while tests are RED (must be GREEN first)
+    - Completed tasks must create a new PR to be reviewed
+    - All tasks should have an accepted PR in order to be merged
+  specs:
+    - Every requirement must have at least one error/edge-case scenario
+    - "Scenarios must use exactly #### (4 hashtags) header format"
+    - Never skip Purpose section on new capabilities
+  design:
+    - Every design decision must include the alternative considered and why it was rejected
+    - Never propose NestJS, tsyringe, inversify, or any DI framework
+    - Never suggest SSE/HTTP transport — stdio only
+    - Never suggest Python — TypeScript only
+  proposal:
+    - Never propose features outside the current capability scope
+
+operations:
+  apply:
+    guidance:
+      - Run `pnpm test` after every task marked complete
+      - Verify each test fails (RED) before writing implementation code
+      - Commit after each task group, not after every task
+      - Do not proceed to the next task group until the current one passes all tests
+      - Never skip from RED to GREEN — always verify the test fails first
+      - Never mark a task complete without running `pnpm test`
+      - Never skip writing the test just because the implementation seems trivial
+      - PR template lives at `.gitea/PULL_REQUEST_TEMPLATE.md`
+      - Every PR MUST include a body rendered from the template
+      - Fill every `required_sections` section with actual content — never submit a PR with empty sections
+      - The body must include: Description, ticked task checkboxes, Type of Change, TDD Verification with checkmarks, Changes table, and Checklist with all boxes ticked
+      - Never create a PR with `"body":""` — use the template content via the Gitea API `body` field
+      - After committing, create a PR using the Gitea API with the body populated from `.gitea/PULL_REQUEST_TEMPLATE.md`
+      - The PR body MUST include: Description, checked task items, Type of Change, TDD Verification checkmarks, Changes table, and a fully-checked Checklist
+  archive:
+    guidance:
+      - Run the full test suite before archiving
+      - Verify specs in openspec/specs/ match the delta specs being merged
+      - Summarize the archive outcome in 2-3 sentences
+      - Never archive with failing tests

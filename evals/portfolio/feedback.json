@@ -1,0 +1,408 @@
+{
+  "schema_version": 1,
+  "source": {
+    "repo": "example/portfolio",
+    "prs": 124
+  },
+  "corpus": {
+    "prs_total": 124,
+    "prs_merged": 121,
+    "prs_open": 0,
+    "prs_reviewed_by_tecolote": 66,
+    "prs_unreviewed": 58,
+    "unreviewed_sample": [
+      130,
+      129,
+      100,
+      65,
+      64,
+      63,
+      61,
+      55,
+      52,
+      51,
+      50,
+      47,
+      46,
+      45,
+      44,
+      43,
+      42,
+      41,
+      40,
+      39
+    ],
+    "tecolote_reviews": 119,
+    "reviews_per_pr": {
+      "1": 29,
+      "2": 26,
+      "3": 6,
+      "4": 5
+    },
+    "eras": {
+      "v3-con-sello": 67,
+      "pre-sello": 52
+    }
+  },
+  "verdicts": {
+    "looks_good_with_notes": 55,
+    "looks_good": 59,
+    "changes_required": 5
+  },
+  "findings": {
+    "total": 134,
+    "severities": {
+      "nit": 83,
+      "important": 49,
+      "blocker": 2
+    },
+    "by_era": {
+      "v3-con-sello": {
+        "nit": 52,
+        "important": 31
+      },
+      "pre-sello": {
+        "nit": 31,
+        "important": 18,
+        "blocker": 2
+      }
+    },
+    "doc_findings": 63,
+    "top_areas": [
+      [
+        "apps/",
+        67
+      ],
+      [
+        "openspec/",
+        44
+      ],
+      [
+        "docs/",
+        12
+      ],
+      [
+        "scripts/",
+        6
+      ],
+      [
+        "(otros: (raíz))",
+        3
+      ],
+      [
+        "(otros: docker)",
+        1
+      ],
+      [
+        "(otros: .gitea)",
+        1
+      ]
+    ],
+    "followup": {
+      "resolved": 61,
+      "persistent": 17
+    }
+  },
+  "outcomes": {
+    "request_changes_prs": [
+      {
+        "merged": true,
+        "rounds": 1
+      },
+      {
+        "merged": true,
+        "rounds": 4
+      },
+      {
+        "merged": true,
+        "rounds": 2
+      },
+      {
+        "merged": true,
+        "rounds": 3
+      }
+    ],
+    "merged_with_findings_in_last_review": [
+      {
+        "severity": [
+          "nit"
+        ],
+        "count": 1
+      },
+      {
+        "severity": [
+          "nit"
+        ],
+        "count": 3
+      },
+      {
+        "severity": [
+          "important",
+          "nit"
+        ],
+        "count": 2
+      },
+      {
+        "severity": [
+          "nit"
+        ],
+        "count": 1
+      },
+      {
+        "severity": [
+          "important",
+          "nit"
+        ],
+        "count": 3
+      },
+      {
+        "severity": [
+          "nit"
+        ],
+        "count": 1
+      },
+      {
+        "severity": [
+          "nit"
+        ],
+        "count": 1
+      },
+      {
+        "severity": [
+          "nit"
+        ],
+        "count": 1
+      },
+      {
+        "severity": [
+          "nit"
+        ],
+        "count": 2
+      },
+      {
+        "severity": [
+          "nit"
+        ],
+        "count": 1
+      },
+      {
+        "severity": [
+          "nit"
+        ],
+        "count": 1
+      },
+      {
+        "severity": [
+          "important",
+          "nit"
+        ],
+        "count": 2
+      },
+      {
+        "severity": [
+          "nit"
+        ],
+        "count": 1
+      },
+      {
+        "severity": [
+          "important",
+          "nit"
+        ],
+        "count": 6
+      },
+      {
+        "severity": [
+          "nit"
+        ],
+        "count": 1
+      },
+      {
+        "severity": [
+          "nit"
+        ],
+        "count": 1
+      },
+      {
+        "severity": [
+          "nit"
+        ],
+        "count": 1
+      },
+      {
+        "severity": [
+          "nit"
+        ],
+        "count": 1
+      },
+      {
+        "severity": [
+          "important",
+          "nit"
+        ],
+        "count": 2
+      },
+      {
+        "severity": [
+          "nit"
+        ],
+        "count": 2
+      },
+      {
+        "severity": [
+          "nit"
+        ],
+        "count": 2
+      },
+      {
+        "severity": [
+          "important",
+          "nit"
+        ],
+        "count": 4
+      },
+      {
+        "severity": [
+          "important",
+          "nit"
+        ],
+        "count": 4
+      }
+    ],
+    "median_rounds_to_merge": 2,
+    "median_hours_review_to_merge": 0.2,
+    "golden_cases": 13
+  },
+  "lessons": [
+    {
+      "id": "L1",
+      "target": "prompt+pack",
+      "lesson": "Una fracción grande de hallazgos cae en documentación/specs. Priorizar contradicciones de contrato/spec verificables y bajar el ruido de nits de prosa/evidencia en documentación.",
+      "evidence": {
+        "findings": 134,
+        "doc_findings": 63,
+        "share": 0.47,
+        "by_area": {
+          "otros md": 7,
+          "openspec/": 44,
+          "docs/": 12
+        }
+      }
+    },
+    {
+      "id": "L2",
+      "target": "prompt+gate",
+      "lesson": "Más de la mitad de los hallazgos son nits; mantenerlos separados del veredicto y no usarlos para bloquear el merge. Medir la tasa de nits aceptados sin cambiar para calibrar el umbral.",
+      "evidence": {
+        "severities": {
+          "nit": 83,
+          "important": 49,
+          "blocker": 2
+        },
+        "nit_share": 0.619,
+        "merged_with_findings_in_last_review": 23
+      }
+    },
+    {
+      "id": "L3",
+      "target": "prompt+watch",
+      "lesson": "Tasa de atención observada entre rondas consecutivas (hallazgos que desaparecen). Si persisten importantes, reforzar en la re-revisión el formato «estado de cada F-n: resuelto/parcial/no aplica».",
+      "evidence": {
+        "resolved": 61,
+        "persistent": 17,
+        "resolved_rate": 0.782,
+        "persistent_by_severity": {
+          "important": 5,
+          "nit": 12
+        }
+      }
+    },
+    {
+      "id": "L4",
+      "target": "pack+policy",
+      "lesson": "Archivos calientes recurrentes: considerar reglas/política específicas (o pre-chequeo determinista) en esos caminos en lugar de confiar en que el modelo los recuerde; repetir el mismo chequeo con cada cambio y medir si baja el hallazgo.",
+      "evidence": {
+        "top_areas": [
+          [
+            "apps/",
+            67
+          ],
+          [
+            "openspec/",
+            44
+          ],
+          [
+            "docs/",
+            12
+          ],
+          [
+            "scripts/",
+            6
+          ],
+          [
+            "(otros: (raíz))",
+            3
+          ]
+        ]
+      }
+    },
+    {
+      "id": "L5",
+      "target": "gate+process",
+      "lesson": "Los PRs con request_changes/cambios_requeridos se mergearon después de rondas de re-revisión: mantener la trazabilidad round→verdict y usar la tasa de bloqueos confirmados como métrica de dureza de la gate (no auto-aprobar).",
+      "evidence": {
+        "count": 4,
+        "all_merged": true,
+        "rounds": [
+          1,
+          4,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "L6",
+      "target": "benchmark",
+      "lesson": "Comparar la versión previa (pre-sello/veredicto en prosa) contra el protocolo v3 (sello, gate y findings estructurados) sobre el mismo corpus: el cambio de formato hace comparables las métricas de localización; medir tendencia por era.",
+      "evidence": {
+        "pre-sello": {
+          "reviews": 52,
+          "first": "2026-12-14T21:38:08-06:00",
+          "last": "2026-12-20T12:17:07-06:00",
+          "findings": 51,
+          "findings_per_review": 0.98,
+          "severity": {
+            "nit": 31,
+            "important": 18,
+            "blocker": 2
+          },
+          "verdicts": {
+            "looks_good": 19,
+            "looks_good_with_notes": 28,
+            "changes_required": 5
+          },
+          "with_seal": 0,
+          "structured_findings": 16
+        },
+        "v3-con-sello": {
+          "reviews": 67,
+          "first": "2026-12-17T13:19:15-06:00",
+          "last": "2026-12-26T15:38:37-06:00",
+          "findings": 83,
+          "findings_per_review": 1.24,
+          "severity": {
+            "nit": 52,
+            "important": 31
+          },
+          "verdicts": {
+            "looks_good_with_notes": 27,
+            "looks_good": 40
+          },
+          "with_seal": 67,
+          "structured_findings": 45
+        }
+      }
+    }
+  ]
+}

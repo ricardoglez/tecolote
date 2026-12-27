@@ -1,0 +1,27 @@
+## 1. Bordes y contratos (F0)
+
+- [x] 1.1 Registry único de tools + catch-all del handler (ARQ-16, ARQ-9)
+  - Evidencia: PR #67 (`d9f6854`, `81de64d`, `16c6cd9`, `5cae8e7`) mergeado en `archivo-redactor`; tests de unicidad de las 18 tools y del handler que lanza (`isError: true` con `boom`) en `src/__tests__/index.test.ts`.
+  - `ToolDefinition<TArgs>` en `src/types/tool-registry.types.ts` (sin `TPayload`/`outputSchema`: el handler devuelve `CallToolResult`; ver D1); un solo arreglo en `src/index.ts`; el adaptador MCP envuelve el handler en `try/catch → asToolError`; se elimina `inputSchemasByName`.
+  - Criterio: un handler que lanza `new Error('boom')` responde `isError: true` con el mensaje; cada tool del registry tiene exactamente una entrada; siguen siendo 18 tools; `pnpm typecheck && pnpm test && pnpm build` verdes.
+- [x] 1.2 `validate_review`: `extractPrSummary` dentro del try + `prNumber` a `withWorktree` (ARQ-2 parcial, ARQ-9)
+  - Evidencia: PR #66 (`0ee3284`) mergeado en `archivo-redactor`; dos tests nuevos en `src/__tests__/tools/validate-review.test.ts` (PR sin shas ⇒ tool error; `withWorktree` recibe `prNumber`).
+  - Criterio: con `getPR` sin `head`/`base` la tool devuelve tool error (no promesa rechazada); `withWorktree` recibe `prNumber`.
+- [x] 1.3 `list_review_comments`: paginar `/reviews` y acotar el fan-out (ARQ-10)
+  - Evidencia: PR #68 (`2170910`…`6779e22`, `d3c1f78`) mergeado en `archivo-redactor`; tests de paginación de dos páginas, fan-out con `maxInFlight = 4` y envelope `{comments}` sin `page`/`limit`/`next_cursor` en `src/__tests__/client.test.ts` y `list-review-comments.test.ts`.
+  - Criterio: envelope `{comments}` en una llamada (sin cursor ni `next_cursor`); con dos páginas de `/reviews` (mock) devuelve comentarios de ambas; concurrencia máxima 4; `page`/`limit` no aparecen en la salida; el caso vacío devuelve `{comments: []}`.
+- [x] 1.4 Campos muertos fuera y tipos inline extraídos (ARQ-18, ARQ-19)
+  - Evidencia: PR #69 (`75cde7c`, `494ce39`, `2393965`) mergeado en `archivo-redactor`; `CliFlags` en `src/types/cli.types.ts` y `SymbolsSectionContext`/`CanonicalPackPayload` en `src/types/review.types.ts`; `generated_at`/`worktree_path` fuera de `ReviewPack` y del builder (`review-build.test.ts`).
+  - Criterio: el pack construido no tiene `generated_at` ni `worktree_path`; `CliFlags`, `SymbolsSectionContext`, `CanonicalPackPayload` viven en `src/types/*.types.ts`; `pnpm typecheck` verde.
+- [x] 1.5 `submit_review`: salida tipada y docs al día (ARQ-14 parcial)
+  - Evidencia: PR #69 (`75cde7c`) mergeado en `archivo-redactor`; `SubmitReviewPayload` en `src/types/tools/submit-review.types.ts` y usado por la tool; tests de `approve-pr`/`reject-pr` con `ReviewState`; `docs/evals.xml` con 18 tools; README EN/ES con `submit_review` como primitiva de bajo nivel.
+  - Criterio: tipo `SubmitReviewPayload` (`{id, state, html_url, comments}`) en `src/types/tools/submit-review.types.ts` referenciado por la tool; `approve-pr.test.ts` y `reject-pr.test.ts` actualizados a los valores de `ReviewState` (`APPROVED`/`REQUEST_CHANGES`); `docs/evals.xml` lista 18 tools; `README.md` (y `README.es.md` si aplica) dicen que `submit_review` es primitiva de bajo nivel que no ejecuta la gate determinista.
+- [x] 1.6 Ids honestos en `inline_comment` / `inline_suggestion` (ARQ-5)
+  - Evidencia: PR #68 (`2170910`, `94e57d5`, `6779e22`) mergeado en `archivo-redactor`; tests de `comment_id` único, cero/dos coincidencias, fallo de relectura y «un solo POST + una sola relectura» en `client.test.ts`, `inline-comment.test.ts` e `inline-suggestion.test.ts`.
+  - Criterio: la salida trae `review_id`, `comment_id` (id real si la relectura de comentarios encuentra coincidencia única; si no `null` + `warning`) e `id` como alias deprecated de `review_id`; no hay segundo POST; si la relectura falla devuelve `comment_id: null` + `warning` sin reportar error (la review ya quedó creada).
+- [x] 1.7 Cursor decodificado una sola vez (ARQ-17)
+  - Evidencia: PR #68 (`2170910`) mergeado en `archivo-redactor`; `decode` sólo en `src/tools/list-prs.ts` (el cliente recibe `PaginationCursor`); test que espía `decode` y verifica una llamada por `listPrs`.
+  - Criterio: `list_prs` decodifica el cursor una sola vez por llamada (la tool; el cliente recibe `PaginationCursor` resuelto); `next_cursor` sigue siendo opaco; test de ida y vuelta con un cursor real. (`list_review_comments` no tiene cursor.)
+- [x] 1.8 Verificación de fase y cierre de casillas
+  - Evidencia: PRs #65–#69 mergeados en `archivo-redactor`; verificación del cierre sobre `1065164`: `pnpm typecheck` ok, `pnpm test` 48 archivos / 516 tests, `pnpm build` ok, `openspec validate --all --strict` 8/8; delta de specs aplicado con `openspec archive reconcile-review-contracts`.
+  - Criterio: `pnpm typecheck && pnpm test && pnpm build` y `openspec validate reconcile-review-contracts --strict` ejecutados por el revisor con su salida real; delta de specs aplicado; PRs mergeados en `archivo-redactor`.

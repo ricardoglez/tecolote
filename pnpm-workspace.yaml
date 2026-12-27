@@ -1,0 +1,5 @@
+overrides:
+  fast-uri: 3.1.9
+  proxy-addr: 2.0.8
+  body-parser: 2.4.0
+  cross-spawn: 7.1.2
