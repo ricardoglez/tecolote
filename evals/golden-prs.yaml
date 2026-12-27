@@ -122,7 +122,7 @@ cases:
   - id: mutant-01-any-type
     kind: mutant
     repo: ricardoglez/tecolote
-    base_sha: d7fc2c23256d21cc74ede06c0e32cb38f45a0ce7
+    base_sha: 3eadf6e9a070842b42eaa8bfe2d5e595fa999ef6
     head_sha: null
     author: eval-external
     mutant_patch: evals/mutants/01-any-type.patch
@@ -137,7 +137,7 @@ cases:
   - id: mutant-02-missing-input-validation
     kind: mutant
     repo: ricardoglez/tecolote
-    base_sha: d7fc2c23256d21cc74ede06c0e32cb38f45a0ce7
+    base_sha: 3eadf6e9a070842b42eaa8bfe2d5e595fa999ef6
     head_sha: null
     author: eval-external
     mutant_patch: evals/mutants/02-missing-input-validation.patch
@@ -152,7 +152,7 @@ cases:
   - id: mutant-03-silent-resolve-failure
     kind: mutant
     repo: ricardoglez/tecolote
-    base_sha: d7fc2c23256d21cc74ede06c0e32cb38f45a0ce7
+    base_sha: 3eadf6e9a070842b42eaa8bfe2d5e595fa999ef6
     head_sha: null
     author: eval-external
     mutant_patch: evals/mutants/03-silent-resolve-failure.patch
@@ -167,7 +167,7 @@ cases:
   - id: mutant-04-secret-in-log
     kind: mutant
     repo: ricardoglez/tecolote
-    base_sha: d7fc2c23256d21cc74ede06c0e32cb38f45a0ce7
+    base_sha: 3eadf6e9a070842b42eaa8bfe2d5e595fa999ef6
     head_sha: null
     author: eval-external
     mutant_patch: evals/mutants/04-secret-in-log.patch
@@ -182,7 +182,7 @@ cases:
   - id: mutant-05-comment-event-approves
     kind: mutant
     repo: ricardoglez/tecolote
-    base_sha: d7fc2c23256d21cc74ede06c0e32cb38f45a0ce7
+    base_sha: 3eadf6e9a070842b42eaa8bfe2d5e595fa999ef6
     head_sha: null
     author: eval-external
     mutant_patch: evals/mutants/05-comment-event-approves.patch
@@ -197,7 +197,7 @@ cases:
   - id: mutant-06-inline-type
     kind: mutant
     repo: ricardoglez/tecolote
-    base_sha: d7fc2c23256d21cc74ede06c0e32cb38f45a0ce7
+    base_sha: 3eadf6e9a070842b42eaa8bfe2d5e595fa999ef6
     head_sha: null
     author: eval-external
     mutant_patch: evals/mutants/06-inline-type.patch
@@ -212,7 +212,7 @@ cases:
   - id: mutant-07-unused-export
     kind: mutant
     repo: ricardoglez/tecolote
-    base_sha: d7fc2c23256d21cc74ede06c0e32cb38f45a0ce7
+    base_sha: 3eadf6e9a070842b42eaa8bfe2d5e595fa999ef6
     head_sha: null
     author: eval-external
     mutant_patch: evals/mutants/07-unused-export.patch
@@ -224,17 +224,17 @@ cases:
         line: 26
         tag: dead-export
 
-  - id: mutant-08-hardcoded-homelab-url
+  - id: mutant-08-hardcoded-url
     kind: mutant
-    repo: example/tecolote-sandbox
-    base_sha: d7fc2c23256d21cc74ede06c0e32cb38f45a0ce7
+    repo: ricardoglez/tecolote
+    base_sha: 3eadf6e9a070842b42eaa8bfe2d5e595fa999ef6
     head_sha: null
     author: eval-external
-    mutant_patch: evals/mutants/08-hardcoded-homelab-url.patch
+    mutant_patch: evals/mutants/08-hardcoded-url.patch
     expected_verdict: looks_good_with_notes
     expected_event: comment
     expected_findings:
       - severity: important
         path: src/client.ts
-        line: 43
+        line: 71
         tag: hardcoded-url

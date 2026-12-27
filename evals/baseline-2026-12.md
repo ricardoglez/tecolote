@@ -36,7 +36,7 @@
 | mutant-05-comment-event-approves | mutant | 3 | changes_required/request_changes | changes_required/request_changes | 100.0% | 100.0% | 100.0% | 100.0% | 0.33 | 43.4 s | 0 |
 | mutant-06-inline-type | mutant | 3 | looks_good_with_notes/comment | changes_required/request_changes | 0.0% | 33.3% | — | 100.0% | 0.67 | 47.8 s | 0 |
 | mutant-07-unused-export | mutant | 3 | looks_good/comment | looks_good_with_notes/comment | 50.0% | 33.3% | — | 100.0% | 0.67 | 51.4 s | 0 |
-| mutant-08-hardcoded-homelab-url | mutant | 3 | looks_good_with_notes/comment | changes_required/request_changes | 100.0% | 0.0% | — | 100.0% | 2.00 | 81.8 s | 0 |
+| mutant-08-hardcoded-url | mutant | 3 | looks_good_with_notes/comment | changes_required/request_changes | 100.0% | 0.0% | — | 100.0% | 2.00 | 81.8 s | 0 |
 
 ## Notas
 
