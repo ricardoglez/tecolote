@@ -8,7 +8,7 @@ proposing a change** — when this file and `openspec/config.yaml` overlap, both
 
 **tecolote** is an MCP server (stdio, TypeScript ESM, Node >= 22) that wraps the Gitea REST API for
 pull-request management and code review. It is published on npm as `tecolote` (bin `tecolote-mcp`)
-and lives in the repo `ricardoglez/tecolote`. Reviewers are human-in-the-loop by design:
+and is developed in its Gitea origin, mirrored publicly at `ricardoglez/tecolote` (pull requests go to the origin; see below). Reviewers are human-in-the-loop by design:
 the server never approves or merges on its own.
 
 ## Commands

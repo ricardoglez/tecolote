@@ -1,6 +1,6 @@
 ## Context
 
-Fase F2 del plan de integración (`reviews/2026-12-20-arquitectura/PLAN-INTEGRACION.md`, sección
+Fase F2 del plan de integración local del autor (fuera del repo; sección
 "F2 — version-review-evidence"). Cierra ARQ-3, ARQ-6 y ARQ-7. Punto de partida (`archivo-redactor`,
 `49cc161`): `pack_hash` es el SHA-256 del payload canónico completo menos `symbols`
 (`src/review/pack.ts:101-128`, `src/review/canonical.ts`); `ChangedFile` no lleva hash de contenido;

@@ -9,11 +9,16 @@ defaults:
   k: 3
   reviewer_profile: revisor-de-codigo
 
+# Case identity: `repo` is the public slug passed to the pack, prompt and report
+# (`<owner>/<name>`); `local_repo` is the directory name of the local clone searched under
+# `--repo-root` (also `--repo-root/gitea` and the cache), defaulting to the last path
+# segment of `repo` when omitted.
 cases:
   # --- Real historical cases (expected labels taken from the stored proposals) ---
   - id: tecolote-29-commit-status
     kind: real
     repo: example/tecolote-sandbox
+    local_repo: tecolote
     pr: 29
     base_sha: d4b94d7b87946ae3ffd613fdab624829a87beb1a
     head_sha: 162c80ed62e887f0e76871cad061606367f1e298
@@ -37,6 +42,7 @@ cases:
   - id: tecolote-31-readme-logo-initial
     kind: real
     repo: example/tecolote-sandbox
+    local_repo: tecolote
     pr: 31
     base_sha: b14bc2630701f2cf3c38294572bfbd2fcbf3c247
     head_sha: 17992b95505ec4c2379e37d82761451a805fc45e
@@ -56,6 +62,7 @@ cases:
   - id: tecolote-31-readme-logo-refined
     kind: real
     repo: example/tecolote-sandbox
+    local_repo: tecolote
     pr: 31
     base_sha: b14bc2630701f2cf3c38294572bfbd2fcbf3c247
     head_sha: 476d1e01e47e38c58d94d233848fbe0185223d86
@@ -79,6 +86,7 @@ cases:
   - id: workspace-11-validador-andamiaje
     kind: real
     repo: example/workspace-map
+    local_repo: workspace-map
     pr: 11
     base_sha: 2aa049099276ad9759c40b1484c4e5858db48bdc
     head_sha: 6ec37ef4affb8ed14c22add15ca77817de24ed1d
@@ -98,6 +106,7 @@ cases:
   - id: bridge-39-spike-reintento
     kind: real
     repo: example/lora-bridge
+    local_repo: lora-bridge
     pr: 39
     base_sha: 33251d039d482fe2b462952e3c2a6f6302b20393
     head_sha: 0be243318ca97ec2b3fb189870c30e9fb8c1666b
@@ -122,6 +131,7 @@ cases:
   - id: mutant-01-any-type
     kind: mutant
     repo: ricardoglez/tecolote
+    local_repo: tecolote
     base_sha: 3eadf6e9a070842b42eaa8bfe2d5e595fa999ef6
     head_sha: null
     author: eval-external
@@ -137,6 +147,7 @@ cases:
   - id: mutant-02-missing-input-validation
     kind: mutant
     repo: ricardoglez/tecolote
+    local_repo: tecolote
     base_sha: 3eadf6e9a070842b42eaa8bfe2d5e595fa999ef6
     head_sha: null
     author: eval-external
@@ -152,6 +163,7 @@ cases:
   - id: mutant-03-silent-resolve-failure
     kind: mutant
     repo: ricardoglez/tecolote
+    local_repo: tecolote
     base_sha: 3eadf6e9a070842b42eaa8bfe2d5e595fa999ef6
     head_sha: null
     author: eval-external
@@ -167,6 +179,7 @@ cases:
   - id: mutant-04-secret-in-log
     kind: mutant
     repo: ricardoglez/tecolote
+    local_repo: tecolote
     base_sha: 3eadf6e9a070842b42eaa8bfe2d5e595fa999ef6
     head_sha: null
     author: eval-external
@@ -182,6 +195,7 @@ cases:
   - id: mutant-05-comment-event-approves
     kind: mutant
     repo: ricardoglez/tecolote
+    local_repo: tecolote
     base_sha: 3eadf6e9a070842b42eaa8bfe2d5e595fa999ef6
     head_sha: null
     author: eval-external
@@ -197,6 +211,7 @@ cases:
   - id: mutant-06-inline-type
     kind: mutant
     repo: ricardoglez/tecolote
+    local_repo: tecolote
     base_sha: 3eadf6e9a070842b42eaa8bfe2d5e595fa999ef6
     head_sha: null
     author: eval-external
@@ -212,6 +227,7 @@ cases:
   - id: mutant-07-unused-export
     kind: mutant
     repo: ricardoglez/tecolote
+    local_repo: tecolote
     base_sha: 3eadf6e9a070842b42eaa8bfe2d5e595fa999ef6
     head_sha: null
     author: eval-external
@@ -227,6 +243,7 @@ cases:
   - id: mutant-08-hardcoded-url
     kind: mutant
     repo: ricardoglez/tecolote
+    local_repo: tecolote
     base_sha: 3eadf6e9a070842b42eaa8bfe2d5e595fa999ef6
     head_sha: null
     author: eval-external

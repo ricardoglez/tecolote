@@ -1,6 +1,6 @@
 ## Why
 
-La revisión de arquitectura (`reviews/2026-12-20-arquitectura/`) dejó abiertos **ARQ-4** y
+La revisión de arquitectura local del autor (fuera del repo) dejó abiertos **ARQ-4** y
 **ARQ-12**: el veredicto no mira la salud de lo que rodea a la review y un analyzer roto se
 presenta como «limpio».
 
@@ -12,7 +12,7 @@ presenta como «limpio».
   diagnósticos (`parseEslintOutput` y afines), y tras el truncado quedan diagnósticos de archivos
   que el pack ya no conserva.
 
-Este change es la fase **F4 `gate-review-health`** del `PLAN-INTEGRACION.md`: la salud del pack se
+Este change es la fase **F4 `gate-review-health`** del plan de integración local del autor (fuera del repo): la salud del pack se
 calcula de forma pura y se **exige acknowledgment** en el validador, sin tocar la gate (que sigue
 siendo pura, con sus 3 veredictos) ni el renderer v1 (byte-idéntico).
 

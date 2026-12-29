@@ -129,7 +129,7 @@ case "$TOOL" in
     echo "Usage: $0 [list-prs|get-pr|get-pr-diff|get-commit-status|submit-review|approve-pr|reject-pr|comment-pr|create-pr|update-pr|list-review-comments|reply-comment|list-tools] [owner] [repo] [pr-number] [body] [extra] [state]"
     exit 1
     ;;
-esac | GITEA_BASE_URL="${GITEA_BASE_URL:-http://gitea.example.com:3000}" \
+esac | GITEA_BASE_URL="${GITEA_BASE_URL:-https://gitea.example.com}" \
        GITEA_TOKEN="${GITEA_TOKEN:?GITEA_TOKEN required}" \
        node dist/index.js 2>/dev/null | python3 -m json.tool 2>/dev/null || true
 

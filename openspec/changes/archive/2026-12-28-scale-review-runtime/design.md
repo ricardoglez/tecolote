@@ -1,6 +1,6 @@
 ## Context
 
-Fase **F6 `scale-review-runtime`** (`PLAN-INTEGRACION.md`), opcional y sólo tras F0–F5 verdes
+Fase **F6 `scale-review-runtime`** (plan de integración local del autor (fuera del repo)), opcional y sólo tras F0–F5 verdes
 (F5 mergeada: #104 `ReviewContext` + unificación tool/CLI, archivada en `2026-12-26-unify-review-runtime`).
 Punto de partida en `archivo-redactor`:
 
@@ -186,7 +186,7 @@ sólo el golden set; tecolote debe usar esos resultados para proponer mejoras fu
   anotación de verdad para los 13 casos curados.
 - **Versión pasada vs hoy**: el mismo corpus se parte por era del revisor (`pre-sello` con veredicto en
   prosa vs `v3-con-sello` con sello, gate y findings estructurados) y el informe muestra la tendencia;
-  el harness de runtime (T6.3) añadirá la comparación de binarios `v0.2.0` / `0.3.0` / `archivo-redactor`
+  el harness de runtime (T6.3, tarea 3.3) añadirá la comparación de binarios `v0.2.0` / `0.3.0` / `archivo-redactor`
   sobre el mismo corpus (ms, clones, RSS, hash de pack byte a byte).
 - **Retroalimentación** (`evals/portfolio/feedback.json` + informe Markdown local fuera del repo, por defecto `~/.cache/tecolote/portfolio/feedback-report.md`):
   cada lección (`L1..L6`) lleva evidencia numérica y destino (`prompt+pack`, `prompt+gate`, `pack+policy`,

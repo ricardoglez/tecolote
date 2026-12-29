@@ -38,6 +38,9 @@ npm-debug.log*
 # Generated reports (local, never versioned)
 reports/
 
+# Local architecture review dossier (kept out of the repository)
+/reviews/
+
 # MCP
 # .mcp.json is tracked — it's the server config template (user fills in env vars)
 

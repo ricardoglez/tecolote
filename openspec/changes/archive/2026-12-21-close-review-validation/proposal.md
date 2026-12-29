@@ -1,6 +1,6 @@
 ## Why
 
-La revisión de arquitectura (`reviews/2026-12-20-arquitectura/`, rama `archivo-redactor`) dejó
+La revisión de arquitectura local del autor (fuera del repo; rama `archivo-redactor`) dejó
 abierto **ARQ-2**: `validate_review` en la ruta remota contrasta el `head_sha` del Review contra el
 head real del PR, pero no contrasta `pack_hash` contra el pack reconstruido para ese head — y el
 camino `worktree_path` no lleva ninguna identidad: valida contra el directorio local y su resultado
@@ -8,7 +8,7 @@ se ve igual de publicable que el de la ruta remota. Además el harness de evals 
 alimenta `expectedHeadSha`/`expectedPackHash` desde el propio `review.*`, así que el eval no puede
 fallar por identidad (se compara consigo mismo).
 
-Este change es la fase **F1 `close-review-validation`** del `PLAN-INTEGRACION.md`: que
+Este change es la fase **F1 `close-review-validation`** del plan de integración local del autor (fuera del repo): que
 `validate_review` valide contra el mundo real (head y pack reconstruidos) y que lo local se marque
 como no publicable.
 

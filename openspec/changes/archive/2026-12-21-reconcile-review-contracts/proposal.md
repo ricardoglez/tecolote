@@ -2,7 +2,7 @@
 
 La revisión de arquitectura (ramas `review/arquitectura-2026-12-20-*`, plan en
 `archivo-redactor`) encontró 19 hallazgos (ARQ-1..ARQ-19). Este change es la fase **F0
-`reconcile-review-contracts`** del `PLAN-INTEGRACION.md`: cierra los bordes baratos y reversibles
+`reconcile-review-contracts`** del plan de integración local del autor (fuera del repo): cierra los bordes baratos y reversibles
 antes de tocar diseño. Hoy: `src/index.ts` registra cada tool en dos estructuras y el handler no
 tiene catch-all (ARQ-16, ARQ-9); `validate_review` deja `extractPrSummary` fuera del try y no pasa
 `prNumber` al worktree (ARQ-2 parcial); `list_review_comments` hace N+1 sin paginar (ARQ-10); el

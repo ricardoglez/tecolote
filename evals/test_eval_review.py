@@ -381,5 +381,96 @@ class MetricsTests(unittest.TestCase):
         self.assertEqual(run["false_positives"], 0)
 
 
+class LocalRepoIdentityTests(unittest.TestCase):
+    """local_repo / local_repo_name / find_repo local_name (review 392 F-1/F-2)."""
+
+    def test_local_repo_name_defaults_to_repo_basename(self):
+        self.assertEqual(
+            eval_review.local_repo_name({"repo": "example/tecolote-sandbox"}), "tecolote-sandbox"
+        )
+        self.assertEqual(
+            eval_review.local_repo_name(
+                {"repo": "example/tecolote-sandbox", "local_repo": "tecolote"}
+            ),
+            "tecolote",
+        )
+
+    def test_find_repo_honours_local_repo(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "root"
+            (root / "tecolote" / ".git").mkdir(parents=True)
+            (root / "tecolote-sandbox" / ".git").mkdir(parents=True)
+            cache = Path(tmp) / "cache"
+            self.assertEqual(
+                eval_review.find_repo("example/tecolote-sandbox", root, cache, None, "tecolote"),
+                root / "tecolote",
+            )
+            self.assertEqual(
+                eval_review.find_repo("example/tecolote-sandbox", root, cache, None),
+                root / "tecolote-sandbox",
+            )
+
+    def test_golden_cases_declare_local_repo(self):
+        cases = eval_review.load_cases(Path(MODULE_PATH).with_name("golden-prs.yaml"))["cases"]
+        local_repos = set()
+        for case in cases:
+            self.assertIsInstance(case.get("local_repo"), str, case.get("id"))
+            self.assertTrue(str(case["local_repo"]).strip(), case.get("id"))
+            self.assertEqual(case["repo"].count("/"), 1, case.get("id"))
+            if case.get("kind") == "mutant":
+                self.assertEqual(case["local_repo"], "tecolote", case.get("id"))
+            local_repos.add(case["local_repo"])
+        self.assertEqual(local_repos, {"tecolote", "workspace-map", "lora-bridge"})
+
+    def test_materialize_case_uses_local_repo(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "root"
+            repo = root / "tecolote"
+            repo.mkdir(parents=True)
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            (repo / "a.txt").write_text("one\n", encoding="utf-8")
+            subprocess.run(["git", "-C", str(repo), "add", "a.txt"], check=True)
+            subprocess.run(
+                ["git", "-C", str(repo), "-c", "user.name=T", "-c", "user.email=t@e.test",
+                 "commit", "-q", "-m", "first"],
+                check=True,
+            )
+            base = subprocess.run(
+                ["git", "-C", str(repo), "rev-parse", "HEAD"],
+                capture_output=True, text=True, check=True,
+            ).stdout.strip()
+            (repo / "b.txt").write_text("two\n", encoding="utf-8")
+            subprocess.run(["git", "-C", str(repo), "add", "b.txt"], check=True)
+            subprocess.run(
+                ["git", "-C", str(repo), "-c", "user.name=T", "-c", "user.email=t@e.test",
+                 "commit", "-q", "-m", "second"],
+                check=True,
+            )
+            head = subprocess.run(
+                ["git", "-C", str(repo), "rev-parse", "HEAD"],
+                capture_output=True, text=True, check=True,
+            ).stdout.strip()
+            cache = Path(tmp) / "cache"
+            scratch = Path(tmp) / "scratch"
+            scratch.mkdir()
+            case = {
+                "id": "local-repo-test",
+                "kind": "real",
+                "repo": "example/tecolote-sandbox",
+                "local_repo": "tecolote",
+                "base_sha": base,
+                "head_sha": head,
+            }
+            args = SimpleNamespace(remote_base=None)
+            case_dir, snapshot, diff_file, actual_head = eval_review.materialize_case(
+                case, args, root, cache, scratch
+            )
+            self.assertEqual(actual_head, head)
+            self.assertTrue((snapshot / "b.txt").is_file())
+            self.assertEqual((snapshot / "b.txt").read_text(encoding="utf-8"), "two\n")
+            self.assertTrue(diff_file.is_file())
+            self.assertNotEqual(diff_file.read_text(encoding="utf-8").strip(), "")
+
+
 if __name__ == "__main__":
     unittest.main()

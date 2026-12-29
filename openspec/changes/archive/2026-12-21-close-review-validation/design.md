@@ -1,6 +1,6 @@
 ## Context
 
-Fase F1 del plan de integración (`reviews/2026-12-20-arquitectura/PLAN-INTEGRACION.md`, sección
+Fase F1 del plan de integración local del autor (fuera del repo; sección
 "F1 — close-review-validation"). Cierra ARQ-2 y el eval tautológico. Punto de partida (`archivo-redactor`):
 `validateReview` ya acepta `expectedHeadSha` y `expectedPackHash` en sus opciones
 (`src/review/validate.ts:402-413`), pero `validateReviewTool` en la ruta remota sólo pasa

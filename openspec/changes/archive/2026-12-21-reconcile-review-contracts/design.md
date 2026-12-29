@@ -1,6 +1,6 @@
 ## Context
 
-Fase F0 del plan de integración (ver `reviews/2026-12-20-arquitectura/PLAN-INTEGRACION.md`, sección
+Fase F0 del plan de integración local del autor (ver fuera del repo; sección
 "F0 — reconcile-review-contracts" en la rama `archivo-redactor`). Cierra ARQ-5, ARQ-9, ARQ-10,
 ARQ-14, ARQ-16, ARQ-17, ARQ-18 y ARQ-19 sin tocar el flujo determinista. Restricciones del repo
 (`openspec/config.yaml`): sin frameworks de DI, una función por tool, tipos en `*.types.ts`, `ok()` /

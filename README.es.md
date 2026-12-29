@@ -137,9 +137,16 @@ La calidad de las reviews se mide con un arnés determinista, no con la opinión
   entrada ausente, un fallo silencioso al resolver un hilo, un secreto en el log o una violación
   del contrato de eventos (`blocker`). Cada mutante se materializa en un snapshot temporal.
 
-Los **8 casos mutantes** corren contra el commit inicial de este mismo repositorio (apunta
-`--repo-root` a un directorio con un clon llamado `tecolote`); los 5 snapshots de casos reales viven
-en la historia privada de Gitea del autor, así que alguien de fuera puede re-correr el subconjunto de
+Los **8 casos mutantes** están fijados a `base_sha` `3eadf6e9…`, el commit congelado del snapshot
+público 0.3.0: una raíz huérfana preparada para el espejo público (la raíz de la rama
+`espejo-publico-v0.3.0` en el origin de Gitea del autor, así que cualquier clon de ese origin lo
+contiene). **No** es la raíz de la historia git de este repositorio y todavía no está publicado en el
+espejo de GitHub, así que mientras el espejo no se empuje el subconjunto de mutantes corre desde un
+clon que contenga ese commit. `evals/golden-prs.yaml` separa dos identidades: `repo` (el slug
+público que va al pack, al prompt y al reporte) y `local_repo` (el nombre del directorio del clon que
+se busca bajo `--repo-root`, por omisión el último segmento de `repo`). Los 5 snapshots de casos
+reales viven en la historia privada de Gitea del autor — sus `local_repo` son `tecolote`,
+`workspace-map` y `lora-bridge` —, así que alguien de fuera puede re-correr el subconjunto de
 mutantes con su propio reviewer. Este repositorio publica la lista de casos, el arnés, los resultados
 guardados y los reportes.
 
@@ -175,11 +182,24 @@ con 0 errores de parseo (`evals/eval-v4-2026-12-26.md`).
 Cómo correrlo:
 
 ```bash
+# conjunto completo — necesita un clon llamado como el local_repo de cada caso dentro de <clones-dir>
 python3 evals/eval-review.py --cases evals/golden-prs.yaml --k 3 \
+  --repo-root <clones-dir> --profile <perfil-de-hermes> \
   --report out.md --out-results results.json
-# revisor por defecto: perfil Hermes `revisor-de-codigo`; se cambia con --reviewer-cmd
+# --reviewer-cmd '<cmd> {prompt_file} {snapshot_dir} {diff_file} {case_id} {repo}' conecta cualquier revisor;
+# sin --profile / --reviewer-cmd el arnés usa defaults.reviewer_profile del YAML
 # re-renderizar un reporte desde resultados guardados sin volver a correr: --from-results results.json
+
+# sólo el subconjunto de mutantes — necesita un clon que contenga el commit 3eadf6e (local_repo: tecolote)
+python3 evals/eval-review.py --k 1 --repo-root <clones-dir> \
+  --only mutant-01-any-type,mutant-02-missing-input-validation,mutant-03-silent-resolve-failure,mutant-04-secret-in-log,mutant-05-comment-event-approves,mutant-06-inline-type,mutant-07-unused-export,mutant-08-hardcoded-url \
+  --reviewer-cmd '<tu comando de revisor> {prompt_file} {snapshot_dir} {diff_file} {case_id} {repo}'
 ```
+
+Layout local: `<clones-dir>/tecolote` (un clon de este repositorio que incluya la rama
+`espejo-publico-v0.3.0`) cubre los 8 mutantes y los 3 casos reales de este repositorio;
+`workspace-map` y `lora-bridge` son los snapshots privados del autor para los otros 2 casos reales.
+Ajusta `local_repo` en `evals/golden-prs.yaml` si tus directorios se llaman distinto.
 
 ## OpenSpec nativo
 
@@ -204,31 +224,32 @@ parte de los hechos congelados:
   dorado), una decisión prematura escrita en un spec, un `out-of-scope-mismatch` entre propuesta y
   alcance, o un conteo de evidencia equivocado en `tasks.md`. Un revisor que sólo lee el diff de
   código nunca ve la propuesta de cambio contradiciendo al spec maestro.
-- **Dogfooding del mismo método.** Este repo vive en OpenSpec: 9 specs de capability, 18 changes
-  archivados, uno activo, y el CI falla con `openspec validate --all --strict` (pinneado
-  `@fission-ai/openspec@1.14.3`). Cada tool y cada fase del refactor de arquitectura (F0–F5) se
+- **Dogfooding del mismo método.** Este repo vive en OpenSpec: 10 specs de capability, 19 changes
+  archivados, y el CI falla con `openspec validate --all --strict` (pinneado
+  `@fission-ai/openspec@1.14.3`). Cada tool y cada fase del refactor de arquitectura (F0–F6) se
   entregó como un change de OpenSpec con tareas TDD; los hallazgos citan specs como `path:line` con
   `origin: spec`.
 
 ## El repo se revisó a sí mismo: hallazgos, plan y cambios entregados
 
-`reviews/2026-12-20-arquitectura/` no es un apéndice de vanidad — es la bitácora de un refactor de
-verdad:
+La bitácora de ese refactor está en los cambios entregados (el dossier completo — revisiones
+crudas, hallazgos consolidados y plan de integración — se guarda en el archivo local del autor,
+fuera de este repositorio):
 
 - **Dos revisiones independientes, mismo brief.** `glm-5.3` y `kimi-k3.1-pro` (OpenCode Go)
   revisaron un snapshot congelado de `main` (18-dic-2026) en un sandbox de sólo lectura — con write/shell/web
   explícitamente denegados y salida sólo por stdout — en 9 dimensiones con hallazgos
-  `archivo:línea`. `hallazgos-consolidados.md` los deduplica: **19 hallazgos (ARQ-1..ARQ-19)**,
+  `archivo:línea`. Su dossier consolidado los deduplica: **19 hallazgos (ARQ-1..ARQ-19)**,
   **10 propuestas priorizadas** con impacto/esfuerzo/riesgo, una lista explícita de **"qué está
   bien / no romper"**, 7 afirmaciones verificadas a mano contra el código (todas ciertas) y una
-  lista explícita de "no revisado". `comparativa-modelos.md` y `comparativa-fase2.md` registran
-  dónde coincidieron y dónde divergieron los dos modelos; `PLAN-INTEGRACION.md` convierte la unión
-  en fases F0–F6 como changes de OpenSpec.
-- **Los hallazgos se entregaron, no se archivaron.** F0–F5 se ejecutaron como seis changes de
+  lista explícita de "no revisado"; las comparativas de modelos registran dónde coincidieron y
+  dónde divergieron, y el plan de integración convierte la unión en fases F0–F6 como changes de
+  OpenSpec.
+- **Los hallazgos se entregaron, no se archivaron.** F0–F6 se ejecutaron como siete changes de
   OpenSpec archivados (`reconcile-review-contracts`, `close-review-validation`,
   `version-review-evidence`, `expose-validated-publication`, `gate-review-health`,
-  `unify-review-runtime`); F6 (`scale-review-runtime`: tienda durable de publicación,
-  `get_cached_review`, escala) está activo. Lo que existe hoy es su resultado:
+  `unify-review-runtime`, `scale-review-runtime`: tienda durable de publicación,
+  `get_cached_review`, escala). Lo que existe hoy es su resultado:
   `publish_validated_review` (ARQ-1 — *nunca aprobar* deja de ser convención y pasa a ser la única
   ruta validada de publicación), identidad remota de head/pack y resultados `local_only` (ARQ-2),
   `source_hash`/`evidence_hash` v2 y `get_review_evidence` (ARQ-3/6), salud del pack con

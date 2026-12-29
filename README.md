@@ -32,7 +32,7 @@ Works against Gitea and Forgejo.
 <details>
 <summary><b>Contents</b></summary>
 
-- [Why another Gitea MCP server](#why-another-tecolote-sandbox)
+- [Why another MCP server for Gitea](#why-another-mcp-server-for-gitea)
 - [Field notes: what 124 real PRs taught us](#field-notes-what-124-real-prs-taught-us)
 - [The golden set: evaluating the reviewer with code](#the-golden-set-evaluating-the-reviewer-with-code)
 - [OpenSpec-native](#openspec-native)
@@ -48,7 +48,7 @@ Works against Gitea and Forgejo.
 
 </details>
 
-## Why another Gitea MCP server
+## Why another MCP server for Gitea
 
 Most Gitea MCP servers expose hundreds of auto-generated CRUD tools. This one is deliberately small
 and **review-shaped**: it models the difference between the two kinds of PR comments — a timeline
@@ -135,10 +135,17 @@ Review quality is measured by a deterministic harness, not by another LLM's opin
   failure, a secret in the log or an event-contract violation (`blocker`). Each mutant is
   materialized in a temporary snapshot.
 
-The **8 mutant cases** run against this repository's own initial commit (point `--repo-root` at a
-directory containing a clone named `tecolote`); the 5 real-case snapshots live in the maintainer's
-private Gitea history, so outside contributors can re-run the mutant subset with their own reviewer
-command. This repository publishes the case list, the harness, the stored results and the reports.
+The **8 mutant cases** are pinned to `base_sha` `3eadf6e9…`, the frozen 0.3.0 public snapshot commit:
+an orphan root prepared for the public mirror (the root of branch `espejo-publico-v0.3.0` in the
+maintainer's Gitea origin, so any clone of that origin contains it). It is **not** the root of this
+repository's Git history and it is not published to the GitHub mirror yet, so until the mirror is
+pushed the mutant subset runs from a clone that contains that commit. `evals/golden-prs.yaml` keeps
+two identities apart: `repo` (the public slug passed to the pack, prompt and report) and
+`local_repo` (the clone directory name searched under `--repo-root`, defaulting to the last segment
+of `repo`). The 5 real-case snapshots live in the maintainer's private Gitea history — their
+`local_repo` values are `tecolote`, `workspace-map` and `lora-bridge` — so outside
+contributors can re-run the mutant subset with their own reviewer command. This repository publishes
+the case list, the harness, the stored results and the reports.
 
 Each case runs **k = 3** times → **39 runs per evaluation**. The reviewer runs offline — no Gitea,
 no CI, no publishing — reads the frozen ReviewPack, and every Review JSON goes through the real
@@ -171,11 +178,24 @@ reviews with 0 parse errors (`evals/eval-v4-2026-12-26.md`).
 Run it:
 
 ```bash
+# full set — needs a clone named after each case's local_repo inside <clones-dir>
 python3 evals/eval-review.py --cases evals/golden-prs.yaml --k 3 \
+  --repo-root <clones-dir> --profile <hermes-profile> \
   --report out.md --out-results results.json
-# default reviewer: Hermes profile `revisor-de-codigo`; override with --reviewer-cmd
+# --reviewer-cmd '<cmd> {prompt_file} {snapshot_dir} {diff_file} {case_id} {repo}' plugs any reviewer;
+# without --profile / --reviewer-cmd the harness falls back to defaults.reviewer_profile in the YAML
 # re-render a report from stored results without re-running the reviewer: --from-results results.json
+
+# mutant subset only — needs a clone that contains commit 3eadf6e (local_repo: tecolote)
+python3 evals/eval-review.py --k 1 --repo-root <clones-dir> \
+  --only mutant-01-any-type,mutant-02-missing-input-validation,mutant-03-silent-resolve-failure,mutant-04-secret-in-log,mutant-05-comment-event-approves,mutant-06-inline-type,mutant-07-unused-export,mutant-08-hardcoded-url \
+  --reviewer-cmd '<your reviewer command> {prompt_file} {snapshot_dir} {diff_file} {case_id} {repo}'
 ```
+
+Local layout: `<clones-dir>/tecolote` (a clone of this repository that includes the
+`espejo-publico-v0.3.0` branch) covers the 8 mutants and the 3 real cases from this repository;
+`workspace-map` and `lora-bridge` are the maintainer's private snapshots for the other 2 real cases.
+Adjust `local_repo` in `evals/golden-prs.yaml` if your directories are named differently.
 
 ## OpenSpec-native
 
@@ -201,30 +221,31 @@ frozen facts:
   golden set), a premature decision written into a spec, an `out-of-scope-mismatch` between
   proposal and scope, or a wrong evidence count in `tasks.md`. A reviewer that only reads the code
   diff never sees the change proposal contradicting the master spec.
-- **Dogfooding the same method.** This repo runs on OpenSpec: 9 capability specs, 18 archived
-  changes, one active, and CI fails on `openspec validate --all --strict` (pinned
-  `@fission-ai/openspec@1.14.3`). Every tool and every phase of the architecture refactor (F0–F5)
+- **Dogfooding the same method.** This repo runs on OpenSpec: 10 capability specs, 19 archived
+  changes, and CI fails on `openspec validate --all --strict` (pinned
+  `@fission-ai/openspec@1.14.3`). Every tool and every phase of the architecture refactor (F0–F6)
   landed as an OpenSpec change with TDD tasks; findings cite specs as `path:line` with
   `origin: spec`.
 
 ## The repo reviewed itself: findings, plan, shipped changes
 
-`reviews/2026-12-20-arquitectura/` is not a vanity appendix — it is the audit trail of a real
-refactor:
+The audit trail of that refactor is in the shipped changes (the full dossier — raw reviews,
+consolidated findings and integration plan — is kept in the author's local archive, outside this
+repository):
 
 - **Two independent reviews, same brief.** `glm-5.3` and `kimi-k3.1-pro` (OpenCode Go) reviewed
   a frozen `main` snapshot (2026-12-18) in a read-only sandbox — the agent had write/shell/web
   explicitly denied
-  and reported only to stdout — across 9 dimensions with `file:line` findings.
-  `hallazgos-consolidados.md` deduplicates them: **19 findings (ARQ-1..ARQ-19)**, **10 prioritized
+  and reported only to stdout — across 9 dimensions with `file:line` findings. Their consolidated
+  dossier deduplicates them: **19 findings (ARQ-1..ARQ-19)**, **10 prioritized
   proposals** with impact/effort/risk, an explicit **"what's good / don't break"** list, 7 claims
-  hand-verified against the code (all true) and an explicit "not reviewed" list.
-  `comparativa-modelos.md` and `comparativa-fase2.md` record where the two models agreed and
-  diverged; `PLAN-INTEGRACION.md` turns the union into phases F0–F6 as OpenSpec changes.
-- **The findings were shipped, not filed.** F0–F5 landed as six archived OpenSpec changes
+  hand-verified against the code (all true) and an explicit "not reviewed" list; model comparisons
+  record where the two models agreed and diverged, and the integration plan turns the union into
+  phases F0–F6 as OpenSpec changes.
+- **The findings were shipped, not filed.** F0–F6 landed as seven archived OpenSpec changes
   (`reconcile-review-contracts`, `close-review-validation`, `version-review-evidence`,
-  `expose-validated-publication`, `gate-review-health`, `unify-review-runtime`); F6
-  (`scale-review-runtime`: durable publication store, `get_cached_review`, scale) is active. What
+  `expose-validated-publication`, `gate-review-health`, `unify-review-runtime`,
+  `scale-review-runtime`: durable publication store, `get_cached_review`, scale). What
   exists today is the result: `publish_validated_review` (ARQ-1 — *never approve* is no longer a
   convention but the only validated publication path), remote head/pack identity and `local_only`
   results (ARQ-2), v2 `source_hash`/`evidence_hash` and `get_review_evidence` (ARQ-3/6), pack health

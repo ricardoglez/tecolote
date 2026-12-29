@@ -1,8 +1,8 @@
 ## Why
 
 La fase **F5 `unify-review-runtime`** cerró ARQ-15, ARQ-11, ARQ-8 y la parte de ARQ-13 del runtime,
-pero la revisión de arquitectura (`reviews/2026-12-20-arquitectura/`) deja abiertos los puntos de
-**escala** del plan (`PLAN-INTEGRACION.md`, F6 `scale-review-runtime`):
+pero la revisión de arquitectura local del autor (fuera del repo) deja abiertos los puntos de
+**escala** del plan de integración (fuera del repo; F6 `scale-review-runtime`):
 
 - **T6.1 — tienda de publicaciones en proceso**: `createPublicationStore()` es un `Map` por
   proceso (`src/review/publication-store.ts`). Tras un reinicio (stdio se relanza en cada sesión),

@@ -1,10 +1,11 @@
-## Purpose
+# review-cache Specification
 
+## Purpose
 Consulta read-only de la caché en proceso de reviews validadas: permite saber si una review
 validada existe para una identidad de fuente y recuperarla (con su render y evidencia) sin
 construir de nuevo el pack de validación ni publicar nada.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Cached review query tool
 
@@ -27,11 +28,15 @@ The system SHALL provide a read-only `get_cached_review` tool that answers wheth
 - **THEN** the tool SHALL return `status: "miss"` with `reason: "miss"`
 - **AND** the result SHALL NOT be a tool error
 
-#### Scenario: Force and schema version misses
+#### Scenario: Force misses without reading the cache
 
 - **WHEN** the caller passes `force: true`
 - **THEN** the tool SHALL return `status: "miss"` with `reason: "force"` without reading Gitea or the cache
-- **AND** when every candidate entry has another `schema_version` the reason SHALL be `schema_version_mismatch`
+
+#### Scenario: Schema version mismatch misses
+
+- **WHEN** every candidate entry has another `schema_version`
+- **THEN** the tool SHALL return `status: "miss"` with `reason: "schema_version_mismatch"`
 
 #### Scenario: Partial identity is filtered, never ignored
 

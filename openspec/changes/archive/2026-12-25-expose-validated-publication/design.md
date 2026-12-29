@@ -1,6 +1,6 @@
 ## Context
 
-Fase F3 del plan de integración (`reviews/2026-12-20-arquitectura/PLAN-INTEGRACION.md`, sección
+Fase F3 del plan de integración local del autor (fuera del repo; sección
 «F3 — expose-validated-publication»). Cierra **ARQ-1** y da consumidor productivo a la caché de
 reviews (ARQ-13 parcial). Punto de partida (`archivo-redactor`, `91b589d`):
 

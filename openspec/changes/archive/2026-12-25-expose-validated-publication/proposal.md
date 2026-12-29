@@ -1,6 +1,6 @@
 ## Why
 
-La revisión de arquitectura (`reviews/2026-12-20-arquitectura/`, rama `archivo-redactor`) dejó
+La revisión de arquitectura local del autor (fuera del repo; rama `archivo-redactor`) dejó
 abierto **ARQ-1**: la ruta de publicación segura no es alcanzable y la alcanzable no tiene
 guardas.
 
@@ -14,7 +14,7 @@ guardas.
   (`mergeBase`, `diagnostics`, hashes esperados) y ni `validate_review` ni `publishReview` lo
   pasan, de modo que un `Review` v2 no puede validarse ni publicarse todavía.
 
-Este change es la fase **F3 `expose-validated-publication`** del `PLAN-INTEGRACION.md`: el único
+Este change es la fase **F3 `expose-validated-publication`** del plan de integración local del autor (fuera del repo): el único
 camino de publicación validada (`publish_validated_review`: pack v1/v2 según el `schema_version`
 del Review → validate con esa identidad/contexto → gate → render → publish) con idempotencia,
 estados explícitos y reconciliación; `submit_review` queda como

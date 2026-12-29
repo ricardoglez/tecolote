@@ -1,6 +1,6 @@
 ## Why
 
-La revisión de arquitectura (`reviews/2026-12-20-arquitectura/`, rama `archivo-redactor`) dejó
+La revisión de arquitectura local del autor (fuera del repo; rama `archivo-redactor`) dejó
 abiertos tres hallazgos que F1 no podía cerrar:
 
 - **ARQ-3** — el `ReviewPack` v1 no permite que un `Review` cierre contra su evidencia: no hay
@@ -15,7 +15,7 @@ abiertos tres hallazgos que F1 no podía cerrar:
   se publica inline igual), y el renderer emite un inline por finding aunque compartan
   `(path, line)`, contra el contrato "non-overlapping" del README.
 
-Este change es la fase **F2 `version-review-evidence`** del `PLAN-INTEGRACION.md`: hashes
+Este change es la fase **F2 `version-review-evidence`** del plan de integración local del autor (fuera del repo): hashes
 explícitos (dos), contenido por archivo con lado `old`, una tool acotada para consultar evidencia,
 reglas estrictas de evidencia v2 y el inline agrupado por `(path, side, line)`.
 

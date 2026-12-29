@@ -2,7 +2,12 @@
 
 ### Requirement: Publication idempotency and states
 
-Each publication SHALL be keyed by `owner`, `repo`, `head_sha`, the source identity (`pack_hash` v1, `source_hash` v2), the evidence identity (none v1, `evidence_hash` v2), the canonical Review, gate version and body hash; the body ends with `<!-- tecolote-review:<key> -->`. In one server process the key publishes at most once unless `force`; with a durable store configured (`TECOLOTE_PUBLICATION_STORE`), stored states SHALL survive restarts, a `submitting` entry recovered from disk SHALL be treated as `unknown` and reconciled by marker before any POST, and a corrupt or unknown-version store file SHALL fail closed; without the durable store a restart or another process MAY publish the key twice. A 5xx/timeout leaves `unknown`, no auto retry.
+Each publication SHALL be keyed by its source, evidence, canonical Review, gate version and body hash; the body ends with `<!-- tecolote-review:<key> -->` (key parts in scenarios). In one process the key publishes at most once unless `force`. With `TECOLOTE_PUBLICATION_STORE`, stored states SHALL survive restarts (`submitting` recovered as `unknown`); without it a restart MAY publish twice. A 5xx/timeout leaves `unknown`, no auto retry.
+
+#### Scenario: Publication key identity
+
+- **WHEN** a publication key is computed
+- **THEN** it SHALL cover `owner`, `repo`, `head_sha`, the source identity (`pack_hash` v1, `source_hash` v2), the evidence identity (none v1, `evidence_hash` v2), the canonical Review, gate version and body hash
 
 #### Scenario: Second publication of the same key is a no-op
 

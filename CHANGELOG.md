@@ -8,6 +8,11 @@ All notable changes to **tecolote** are documented here. The format follows
 
 ### Documentation
 
+- **Eval harness identity split**: `evals/golden-prs.yaml` now declares `local_repo` (clone
+  directory searched under `--repo-root`) separately from `repo` (public slug passed to packs and
+  reports); the README commands pass `--repo-root` and `--profile`/`--reviewer-cmd` explicitly, and
+  the mutant cases are documented as pinned to the frozen 0.3.0 public snapshot commit (`3eadf6e9…`,
+  reachable from the origin's `espejo-publico-v0.3.0` branch and not yet in the GitHub mirror).
 - **README field notes and comparison (EN/ES)**: the READMEs now include the dogfooding insights
   from 124 PRs (66 PRs reviewed, 119 reviews, 134 findings: 62% nits, 47% in docs/specs, 78%
   resolved across rounds, all `changes_required` PRs merged after 1–4 rounds), the golden-set
@@ -19,12 +24,22 @@ All notable changes to **tecolote** are documented here. The format follows
   deterministic eval harness (13 cases — 5 pinned real PRs + 8 mutants, k=3, offline deterministic
   judge, baseline vs v3/v4 metrics), how the ReviewPack treats `openspec/` specs as frozen evidence
   and gate facts (47% of findings in docs/specs; spec contradictions as blockers), and the
-  repository's own architecture review dossier (`reviews/2026-12-20-arquitectura/`: 19 findings,
-  10 prioritized proposals, phases F0–F5 shipped as OpenSpec changes). Both READMEs now have
-  heading parity; internal hostnames and repo slugs were neutralized in evals, scripts and specs.
+  architecture review that preceded the refactor (19 findings, 10 prioritized proposals, phases
+  F0–F6 shipped as OpenSpec changes; the dossier itself is kept outside the repository). Both
+  READMEs now have heading parity; internal hostnames and repo slugs were neutralized in evals, scripts and specs.
 
 ### Added
 
+- **Durable publication store (`TECOLOTE_PUBLICATION_STORE`)** (F6): optional JSON-file-backed
+  `PublicationStore` (`createDurablePublicationStore({ filePath })`, schema `{ version: 1, entries }`)
+  so publication state survives restarts. Each mutation (`begin`/`complete`/`markUnknown`/`markReady`)
+  writes a same-directory temp file plus atomic `rename` (creating the directory if missing); a
+  persisted `submitting` entry is recovered as `unknown` with a recovery reason and reconciled by
+  marker on the next call (review found on the PR ⇒ `submitted`, zero POST), while `submitted`,
+  `unknown` and `ready` entries are kept. An invalid file (bad JSON, unexpected shape or
+  `version !== 1`) fails closed with `ValidationError` and is never overwritten; `get` returns a copy;
+  the file is created only on the first mutation and is not pruned. Without the env var the
+  in-memory store is used. `README.md`/`README.es.md` document the variable.
 - **Pack health and acknowledgment (gate `gate-review-health`)**: the pack now emits health facts
   (`computePackHealth`: CI failure/error/pending/no_checks/unavailable, specs failed/unavailable,
   invalid policy, degraded analyzers, truncated diff). `validate_review` and
@@ -59,6 +74,8 @@ All notable changes to **tecolote** are documented here. The format follows
 - **`ReviewPackService.buildPack(query)`**: one shared orchestration for `get_review_pack` and `tecolote-review-pack` (byte-identical packs); `GITEA_BASE_URL`, `GITEA_TOKEN` and `TECOLOTE_OPENSPEC_BIN` are resolved only in `index.ts` / the CLI `main`, and the review tools are typed against `ReviewPackClient` / `GiteaReviewPort` ports injected by the composition root.
 - **`src/review/yaml-lite.ts`**: one YAML-subset lexer shared by `policy.ts` and `eslint.ts` (quotes, escapes, lists, comments), no new YAML dependency.
 
+- **`scripts/bench-review-runtime.mjs`** (F6 3.1): reproducible review-runtime benchmark (Node ESM, stdlib + `dist/`, no new dependencies) that measures effective clones per run (1 shared-context vs 2 without), `get_review_pack` cold vs warm latency (clone vs already-cloned worktree, median over `--runs`), `validate_review` measured-call and median latencies (it is pure, no cache), N concurrent runs with distinct heads and with the same head (wall time, clones, sampled RSS), and the durable publication store (file bytes and mean cost per mutation for K ∈ {1, 10, 100, 1000}). The report is written locally outside the repo (default `~/.cache/tecolote/bench/`); `--out` inside a git checkout aborts with exit 2.
+- **Scale benchmark: corpus mode, version comparison and 3.2 decision** (F6 3.2/3.3): the benchmark gains `--app-dir`, `--corpus`/`--corpus-source`/`--cases` (measures ms median, real `git clone` count via a git shim, peak RSS and byte-for-byte pack hash on offline portfolio PRs, supporting the v0.2.0 and 0.3.x pack APIs) and repeatable `--versions <label>=<path>` (spawns one process per build and reports per-case parity: `X de N casos idénticos`). The normal report adds a data-derived `## Lectura para 3.2` section (`decision32` in JSON); with N=4 there was no measured degradation (4 clones for 4 distinct heads, singleflight 1 clone, 0 errors, ~110 MB peak RSS), so no semaphore/queue/mirror-LRU controls were adopted.
 - **`get_cached_review`** (21st tool): read-only lookup of the process validated-review cache by PR head (`owner`, `repo`, `head_sha`) — it only reads the PR head and the in-memory cache, never builds a pack. A hit returns `{status: "hit", schema_version, review, rendered, evidence, downgrades[, evidence_hash]}` and a miss is a normal result `{status: "miss", reason}` (never a tool error). `prompt_hash`/`model_id` are optional filters (a partial identity filters, never gets ignored); when both are omitted the latest cached key for that head is used. `force` yields a `force` miss without touching Gitea or the cache. The shared default cache now lives in `src/review/cache.ts` with source/head indexes (rebuilt from a pre-populated store) so the publication pipeline and the tool see the same entries.
 
 ### Changed

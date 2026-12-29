@@ -1,6 +1,6 @@
 ## Why
 
-La revisión de arquitectura (`reviews/2026-12-20-arquitectura/`) dejó abiertos **ARQ-15**, **ARQ-13**
+La revisión de arquitectura local del autor (fuera del repo) dejó abiertos **ARQ-15**, **ARQ-13**
 (parcial), **ARQ-11** y **ARQ-8**: la tool MCP y el CLI construyen packs por su cuenta, la ruta de
 review toca `process.env` en medio de la lógica, el retry del cliente reintenta mutaciones 5xx que
 pudieron aplicarse, hay dos lexers YAML-lite distintos (policy y eslint) y una misma corrida
@@ -17,7 +17,7 @@ pudieron aplicarse, hay dos lexers YAML-lite distintos (policy y eslint) y una m
 - **ARQ-13 (parcial)**: `pack.ts` y `validate-review.ts` clonan el repo por separado; dos llamadas
   concurrentes al mismo head hacen dos clones.
 
-Este change es la fase **F5 `unify-review-runtime`** del `PLAN-INTEGRACION.md`: un solo runtime de
+Este change es la fase **F5 `unify-review-runtime`** del plan de integración local del autor (fuera del repo): un solo runtime de
 pack para tool y CLI, ports obligatorios en la ruta de review, retry sólo en lecturas, un solo
 lexer YAML-lite y un `ReviewContext` con singleflight por `(owner, repo, head_sha)`.
 

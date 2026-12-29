@@ -6,13 +6,18 @@ Reads `evals/golden-prs.yaml`, materializes each case in an isolated temporary s
 invokes the reviewer headless K times without publishing anything, parses its JSON review,
 and reports stability / recall / false-positive / evidence metrics.
 
-The default reviewer command is the Hermes profile `revisor-de-codigo` in one-shot
-mode. For tests or dry runs, pass `--reviewer-cmd 'python3 /path/to/stub.py {prompt_file} ...'`.
+The reviewer is selected with `--profile` (a Hermes profile) or `--reviewer-cmd` (a
+command with `{prompt_file}`-style placeholders); when neither is passed the harness uses
+`defaults.reviewer_profile` from the YAML (default `revisor-de-codigo`, which must exist in the
+local Hermes install). For tests or dry runs, pass
+`--reviewer-cmd 'python3 /path/to/stub.py {prompt_file} ...'`.
 
 Limitaciones conocidas:
-- Por defecto asume un entorno local (`hermes`, `~/repos` como raíz de repos y el perfil
-  `revisor-de-codigo`); usar `--repo-root`, `--profile`, `--reviewer-cmd` o las variables
-  `EVAL_*` para otro entorno. Los casos y las métricas no dependen de Gitea en vivo.
+- Por defecto asume un entorno local (`hermes`, `--repo-root` por omisión `~/repos` o
+  `EVAL_REPO_ROOT`, y el perfil `revisor-de-codigo`); la identidad local de cada caso sale de
+  `local_repo`, con fallback al último segmento (`basename`) de `repo`. Usar `--repo-root`,
+  `--profile`, `--reviewer-cmd` o las variables `EVAL_*` para otro entorno. Los casos y las
+  métricas no dependen de Gitea en vivo.
 - Las k corridas de un caso comparten el mismo snapshot local; el prompt prohíbe escribir, pero
   un reviewer que escriba podría contaminar las corridas siguientes. Separar un snapshot por
   corrida queda pendiente para cuando K>1 se use como juicio (F1/F2).
@@ -61,6 +66,11 @@ def load_cases(path: Path) -> dict[str, Any]:
     return data
 
 
+def local_repo_name(case: dict[str, Any]) -> str:
+    """Directorio local del clon del caso: `local_repo` si existe; si no, el basename de `repo`."""
+    return str(case.get("local_repo") or case["repo"].rsplit("/", 1)[-1])
+
+
 def redact_secrets(text: str) -> str:
     """Oculta EVAL_GIT_TOKEN y userinfo de URLs antes de guardar/imprimir texto."""
     if not text:
@@ -93,8 +103,9 @@ def run_git(args: list[str], cwd: Path | None = None, check: bool = True) -> str
     return proc.stdout
 
 
-def find_repo(repo_full: str, repo_root: Path, cache_dir: Path, remote_base: str | None) -> Path:
-    repo_name = repo_full.rsplit("/", 1)[-1]
+def find_repo(repo_full: str, repo_root: Path, cache_dir: Path, remote_base: str | None,
+              local_name: str | None = None) -> Path:
+    repo_name = local_name or repo_full.rsplit("/", 1)[-1]
     for cand in (repo_root / repo_name, repo_root / "gitea" / repo_name):
         if (cand / ".git").exists():
             return cand
@@ -102,8 +113,11 @@ def find_repo(repo_full: str, repo_root: Path, cache_dir: Path, remote_base: str
     if (cached / ".git").exists():
         return cached
     if not remote_base:
+        local_part = ""
+        if local_name and local_name != repo_full.rsplit("/", 1)[-1]:
+            local_part = f" (local {local_name})"
         raise FileNotFoundError(
-            f"repo {repo_full} not found under {repo_root} or {cache_dir}; "
+            f"repo {repo_full}{local_part} not found under {repo_root} or {cache_dir}; "
             "pass --repo-root or --remote-base (or set EVAL_GIT_REMOTE_BASE)"
         )
     cache_dir.mkdir(parents=True, exist_ok=True)
@@ -121,7 +135,7 @@ def find_repo(repo_full: str, repo_root: Path, cache_dir: Path, remote_base: str
 def materialize_case(case: dict[str, Any], args: argparse.Namespace, repo_root: Path,
                      cache_dir: Path, scratch_root: Path) -> tuple[Path, Path, Path, str]:
     """Return (case_dir, snapshot_dir, diff_file, actual_head_sha). Caller cleans case_dir on success."""
-    repo_dir = find_repo(case["repo"], repo_root, cache_dir, args.remote_base)
+    repo_dir = find_repo(case["repo"], repo_root, cache_dir, args.remote_base, local_repo_name(case))
     case_dir = Path(tempfile.mkdtemp(prefix=f"eval-{case['id']}-", dir=str(scratch_root)))
     snapshot = case_dir / "repo"
     base_sha = case["base_sha"]
