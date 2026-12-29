@@ -4,7 +4,7 @@ All notable changes to **tecolote** are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-28
 
 ### Documentation
 
@@ -106,8 +106,6 @@ All notable changes to **tecolote** are documented here. The format follows
   validation, no verdict) and points to `publish_validated_review`.
 - The READMEs document the validated publication path (states, idempotency, `force`, cached reviews),
   the pack-health acknowledgment rule and the v4 evaluation baseline (`evals/eval-v4-2026-12-26.md`).
-
-## [0.3.0] - 2026-12-21
 
 ### Changed (breaking)
 
